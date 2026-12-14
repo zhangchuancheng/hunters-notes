@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#13392e">
+  <title>猎人手记 · 大型怪物图鉴</title>
+  <link rel="icon" href="assets/guild.svg">
+  <link rel="preload" as="image" href="assets/expeditions.png">
+  <link rel="preload" as="image" href="assets/journal.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-game="w">
+  <header>
+    <div class="wrap mast">
+      <button class="brand" data-nav="home"><img src="assets/guild.svg" alt=""><span>猎人手记</span></button>
+      <nav aria-label="主导航">
+        <button data-nav="book" aria-current="page"><i data-icon="book"></i>怪物图鉴</button>
+        <button data-nav="gallery"><i data-icon="paw"></i>萌龙画册</button>
+        <button data-nav="saved"><i data-icon="save"></i>我的收藏<span id="savedTotal"></span></button>
+      </nav>
+      <button class="help" data-help aria-label="图鉴说明"><i data-icon="info"></i><span>图鉴说明</span></button>
+    </div>
+  </header>
+  <main>
+    <section class="hero">
+      <div id="landscape" aria-hidden="true"></div>
+      <div class="wrap hero-inner">
+        <div class="intro">
+          <div class="kicker"><span></span><b id="english">MONSTER HUNTER</b><span></span></div>
+          <div class="headline"><h1 id="title">大型怪物图鉴</h1><span class="seal" aria-hidden="true"><i data-icon="paw"></i></span></div>
+          <form class="search" role="search" id="search">
+            <i data-icon="search"></i>
+            <input id="query" type="search" aria-label="搜索怪物、别名、招式或素材" placeholder="搜索怪物、别名、招式或素材" autocomplete="off" spellcheck="false">
+            <kbd>/</kbd><button type="button" id="clear" aria-label="清空搜索" hidden><i data-icon="close"></i></button>
+          </form>
+          <div id="hot"></div>
+        </div>
+        <div id="sketches"></div>
+        <div class="cover-area"><button type="button" id="cover"></button></div>
+      </div>
+    </section>
+    <div class="games-bar" id="works"><div class="wrap games" aria-label="选择游戏"></div></div>
+    <div class="wrap catalog">
+      <div class="toolbar">
+        <h2 id="count" aria-live="polite"></h2>
+        <div class="filters">
+          <label><i data-icon="claw"></i><select id="kind" aria-label="种类"></select><i data-icon="down"></i></label>
+          <label><i data-icon="element"></i><select id="weak" aria-label="推荐属性"></select><i data-icon="down"></i></label>
+          <label><i data-icon="rank"></i><select id="rank" aria-label="任务等级"></select><i data-icon="down"></i></label>
+          <div class="mode"><button type="button" aria-label="卡片视图" data-view="cards"><i data-icon="grid"></i></button><button type="button" aria-label="列表视图" data-view="lines"><i data-icon="list"></i></button></div>
+        </div>
+      </div>
+      <div id="other"></div>
+      <div id="results" class="cards"></div>
+      <div id="empty" hidden><i data-icon="search"></i><h3></h3><p></p><button id="reset" class="outline"></button></div>
+    </div>
+    <div class="horizon" role="img" aria-label="猎人背对我们站在古代树森林的岩台上，穿蓝白条纹睡衣的噗吱猪趴在他肩头回望"></div>
+  </main>
+  <footer><div class="wrap"><img src="assets/guild.svg" alt=""><span>猎人手记</span><span>非官方狩猎图鉴</span><button data-help>资料来源与说明</button></div></footer>
+  <button id="top" hidden aria-label="回到顶部"><i data-icon="up"></i></button>
+  <dialog id="reader" aria-labelledby="reader-title"></dialog>
+  <dialog id="manual" aria-labelledby="about-title"></dialog>
+  <dialog id="artbox" aria-label="查看怪物大图"></dialog>
+  <div id="notice" role="status"></div>
+  <script src="monsters.js"></script>
+  <script src="icons.js"></script>
+  <script src="field.js"></script>
+  <script src="app.js"></script>
+</body></html>

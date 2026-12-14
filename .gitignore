@@ -1,0 +1,7 @@
+research/
+__pycache__/
+*.log
+design/
+assets/art/
+assets/*-art.png
+assets/*-closeup.png

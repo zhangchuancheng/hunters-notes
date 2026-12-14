@@ -1,0 +1,19 @@
+# 猎人手记
+
+**[打开在线图鉴](https://zhangchuancheng.github.io/hunters-notes/)**
+
+收录《怪物猎人 世界·冰原》《崛起·曙光》和《荒野》共 183 条大型怪物攻略。选择作品，搜索怪物名、别名、招式或素材，就能查看弱点部位、属性、武器建议和招式应对。
+
+- [世界·冰原 · 灭尽龙](https://zhangchuancheng.github.io/hunters-notes/#w-nergigante)
+- [崛起·曙光 · 泡狐龙](https://zhangchuancheng.github.io/hunters-notes/#r-mizutsune)
+- [荒野 · 锁刃龙](https://zhangchuancheng.github.io/hunters-notes/#a-arkveld)
+
+在电脑上，把鼠标停在怪物图标上半秒即可查看手绘形象。手机上可在攻略页点「查看萌图」。收藏保存在当前浏览器中。
+
+## 本地使用
+
+下载整个仓库后，直接用浏览器打开 `index.html` 即可。站点运行时无需安装依赖。修改 `tools/` 内的攻略资料后，用 Python 3 运行 `python tools/build.py` 更新 `monsters.js`。已安装 Playwright 和 Chrome 的环境可以运行 `python tools/verify.py` 做离线检查。
+
+## 资料与插画
+
+本项目是非官方玩家图鉴。游戏名称、角色和原版图标归相应权利人所有。资料与图标来源见网站的「图鉴说明」及每条攻略下方的链接。地景和萌图由 AI 辅助绘制。字体许可见 [OFL.txt](assets/OFL.txt)。
