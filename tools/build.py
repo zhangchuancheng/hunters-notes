@@ -33,14 +33,19 @@ for code,file,count in zip('wra',['world','rise','wilds'],[71,78,34]):
  encounters={}
  for line in read('encounters/'+file+'.txt').splitlines():
   # The safest punish and the best target on a knockdown often differ.
-  n,source,opening,window,near,down,*moves=line.split('|')
+  # Keep one monster per source line while allowing paragraphs within its guide.
+  n,source,opening,window,near,down,*moves=line.replace(r'\n','\n').split('|')
   assert n in animals and n not in encounters and source.startswith('https://'),n
-  assert all((opening,window,near,down)) and len(moves)>=4 and len(moves)%2==0 and all(moves),n
+  assert all((opening,window,near,down)) and len(moves)>=6 and len(moves)%2==0 and all(moves),n
+  assert len(set(moves[::2]))==len(moves)//2,n
   encounters[n]=dict(source=source,opening=opening,window=window,near=near,down=down,moves=list(zip(moves[::2],moves[1::2])))
  assert animals.keys()==encounters.keys(),animals.keys()^encounters.keys()
  for l in read(file+'.txt').splitlines():
   n,weak,aim,weapon,item,strategy,tell,response,*tags=l.split()
+  response=response.replace(r'\n','\n')
   r=animals.pop(n)
+  r['tactic'],strategy=strategy.split('|',1)
+  assert r['tactic'] and strategy,n
   key=r['id']
   r.update(encounters[n],prep=prep.get(key,prep[item]))
   slug=r['slug']
@@ -57,7 +62,7 @@ for code,file,count in zip('wra',['world','rise','wilds'],[71,78,34]):
    if n=='煌黑龙' and z[1] in ['火','冰','龙']:z[1]+='活性'
    if n=='冥赤龙' and z[0] in ['头部','吻部'] and z[1]=='状态未明 · 记录 1':z[1]='常态'
    assert len(z)==10 and all(v>=0 for v in z[2:])
-  part={'翼棘':'爪','散热器':'脆弱的壳'}.get(aim,aim)
+  part={'翼棘':'爪','散热器':'脆弱的壳','锁翼刃':'左锁翼刃'}.get(aim,aim)
   if n in ['煌黑龙','猛爆碎龙']:part='腕部'
   assert any(z[0]==part for z in r['zones']),n
   assert r['loot'] and r['en'] and len(tags)<=1

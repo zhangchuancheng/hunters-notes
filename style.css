@@ -297,7 +297,51 @@ aside{align-self:start;border:1px solid var(--rule);border-radius:2px;overflow:h
 .move{margin-top:12px}
 .move h4{margin:0 0 3px;font-weight:700;color:var(--charcoal)}
 .finish{margin-top:6px}
+.tactic{margin-top:12px}
+.tactic h4{margin:0 0 4px;color:inherit;font-size:1em}
 .move+.move{border-top:1px solid var(--rule);padding-top:12px}
+/* Read the silhouettes first. The contact sheet has two rows of 3:2 drawings. */
+.move-title small{margin-left:auto;display:flex;align-items:center;gap:6px;font:13px var(--body);color:var(--muted)}
+.prose .move-title small .line{width:14px}
+.move-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));position:relative;margin:11px 0 20px;border-block:1px solid var(--rule);background:#fff9eb57}
+.move-grid:before,.move-grid:after{content:"";position:absolute;pointer-events:none;left:50%}
+.move-grid:before{top:4%;bottom:4%;width:1px;background:var(--rule)}
+.move-grid:after{top:50%;width:7px;height:7px;background:var(--tan);box-shadow:0 0 0 4px var(--page);transform:translate(-45%,-50%) rotate(45deg)}
+.move-grid button{display:grid;justify-items:center;align-content:center;gap:3px;min-width:0;padding:12px 4px 14px;text-align:center;cursor:zoom-in}
+.move-grid button:nth-child(n+3){border-top:1px solid var(--rule)}
+.move-grid button:is(:hover,:focus-visible){background:#f0bc6130}
+.move-grid button:focus-visible{outline-offset:-3px}
+.move-grid b{font:24px/1.25 var(--brush)}
+.move-grid button>span:last-child{font-size:15px;color:#8a391c;font-weight:600}
+.pose{display:block;aspect-ratio:3/2;background-size:200% 200%;background-repeat:no-repeat;mix-blend-mode:multiply}
+.move-grid .pose{width:min(90%,clamp(164px,22vh,216px));margin-bottom:3px}
+.move-notes{margin-top:16px;border-block:1px solid var(--rule)}
+.move-notes[open]{padding-bottom:12px}
+.move-notes summary{display:flex;align-items:center;justify-content:space-between;padding-block:10px;cursor:pointer;font-weight:700;color:var(--muted)}
+.move-notes summary::-webkit-details-marker{display:none}
+.move-notes .warning{margin-top:0}
+.move-book{width:min(560px,91vw);padding:21px clamp(16px,4vw,30px) 10px;background:linear-gradient(#fff8ebea,#faf0ddeb),var(--map) center/cover}
+/* Share one grid cell so changing the caption never moves the navigation. */
+.move-pages{display:grid}
+.move-page{grid-area:1/1}
+.move-page[aria-hidden=true]{visibility:hidden}
+.move-page h2{font:24px/1.25 var(--brush);padding-right:38px}
+.move-page .pose{width:min(100%,52dvh);margin:14px auto 19px}
+.move-page h3{font-size:18px;color:var(--red);margin-bottom:6px}
+.move-page p{font-size:16px;line-height:1.8}
+.move-page p,.hunt p{white-space:pre-line}
+.move-nav,.move-nav button{display:flex;align-items:center;gap:6px}
+.move-nav{justify-content:space-between;color:var(--muted);border-top:1px solid var(--rule);margin-top:19px;padding-top:6px}
+.move-nav span{font:italic 16px var(--latin)}
+.move-nav button{min-height:44px;font-weight:600}
+.move-nav .line{width:15px}
+@media(max-height:520px) and (min-width:600px){
+ .move-book{width:min(740px,91vw);padding:14px 21px 5px}
+ .move-page{display:grid;grid-template-columns:37% 1fr;align-content:center;column-gap:16px}
+ .move-page .pose{grid-column:1;grid-row:1/4;align-self:center;width:100%;margin:0}
+ .move-page h3{margin-top:10px}
+ .move-nav{margin-top:10px}
+}
 .practice{margin-bottom:22px}
 .practice .outline,.hunt .outline{margin-top:16px}
 .prose a,.sources a,.legend a{font-size:inherit;display:inline-flex;align-items:baseline;gap:3px}
@@ -513,6 +557,15 @@ aside{align-self:start;border:1px solid var(--rule);border-radius:2px;overflow:h
  .summary b{font-size:15px;gap:4px}.summary .line{width:16px}
  .summary button{padding:10px 7px}.summary small{font-size:12px}
  .prose h3{font-size:16px;margin-top:17px}.prose p{font-size:14px;line-height:1.8}
+ .move-grid{margin:9px 0 14px}
+ .move-grid button{padding:9px 2px 11px;gap:2px}
+ .move-grid b{font-size:21px}
+ .move-grid .pose{width:min(88%,165px)}
+ .move-grid button>span:last-child{font-size:clamp(13px,3.6vw,15px)}
+ .move-title small{font-size:12px;gap:4px}
+ .move-page h2{font-size:22px}
+ .move-page h3{font-size:16px}
+ .move-page p{font-size:15px}
  .warning{padding:13px 14px;margin-top:15px}.warning h3{margin:0 0 6px;font-size:14px;display:block}.warning h3 span{display:inline-block;vertical-align:middle;margin:0 7px}
  .map{display:block;padding:10px}.anatomy{height:111px}.group-controls{justify-content:center;margin-top:10px;gap:5px}.group-controls button{font-size:12px;padding:4px 7px}
  .parts{gap:6px}.conditions{margin-top:14px}.conditions h3{font-size:16px}
@@ -546,6 +599,11 @@ aside{align-self:start;border:1px solid var(--rule);border-radius:2px;overflow:h
  .compass{width:28px}.cards{gap:8px 6px}
 }
 @media(max-width:374px){
+ .move-page h2{font-size:19px}
+ .move-page h3{font-size:15px}
+ .move-page p{font-size:14px;line-height:1.7}
+ .move-page .pose{width:min(100%,39dvh);margin:12px auto}
+ .move-nav{margin-top:10px}
  .mast nav .line,.games .crest,#hot button:last-child,.summary .line,footer img{display:none}
  .page-tabs button{font-size:13px}.reader-top>div{gap:6px}.reader-top .crest{width:26px}.reader-top b{font-size:13px}
  .cards .c-name strong.long{font-size:14.5px}

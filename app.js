@@ -23,7 +23,7 @@ const msg=t=>{const el=$('#notice');el.textContent=t;el.classList.add('show');cl
 for(const m of data){
  const os=games[m.game].order.split(' '),i=os.indexOf(m.name);
  m.order=i<0?1000:i;
- m.search=norm([m.name,m.tags,m.en,m.ja,m.slug,m.species,m.weapon,m.tell,m.response,m.strategy,m.item,m.opening,m.window,m.near,m.down,...m.moves.flat(),m.arch?'历战王'+m.name:'',...Object.values(m.loot).flatMap(a=>Object.values(a).flat().map(x=>x[0]))].join('|'));
+ m.search=norm([m.name,m.tags,m.en,m.ja,m.slug,m.species,m.weapon,m.tell,m.response,m.tactic,m.strategy,m.item,m.opening,m.window,m.near,m.down,...m.moves.flat(),...illustratedMoves(m).map(([name])=>name),m.arch?'历战王'+m.name:'',...Object.values(m.loot).flatMap(a=>Object.values(a).flat().map(x=>x[0]))].join('|'));
 }
 function findScore(m){
  const tokens=q.value.trim().split(/\s+/).map(norm).filter(Boolean);
@@ -221,6 +221,7 @@ document.addEventListener('click',e=>{
   if(delta<0)reader.scrollTop+=delta;
  }
  if(d.art)showArt(byID[d.art]);
+ if('pose'in d)showMove(+d.pose);
  if(d.zone)setZone(d.zone);
  if(d.area)setArea(d.area);
  if(d.state)setCondition(d.state);

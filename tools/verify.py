@@ -210,7 +210,11 @@ with sync_playwright() as pw:
  click('#other [data-switch=r]')
  click('.entry')
  assert pg.url.endswith('#r-mizutsune')
+ assert '水柱' in pg.inner_text('.opening') and '破两次' in pg.inner_text('.tactic')
  esc('#reader')
+ click('#clear')
+ pg.fill('#query','泡狐龙 追着头砍')
+ assert count('.entry')==1 and count('.entry[data-read=r-mizutsune]')==1
  click('#clear')
  switch('w')
  click('.entry[data-read=w-rathian]')
@@ -270,7 +274,43 @@ with sync_playwright() as pw:
  size(390)
  page('gallery')
  switch('a')
+ pg.fill('#query','锁刃龙 龙气连爆')
+ assert count('.entry')==1 and count('.entry[data-read=a-arkveld]')==1
+ click('#clear')
  click('.entry[data-read=a-arkveld]')
+ assert pg.inner_text('.summary button:nth-child(2) b')=='锁翼刃'
+ assert pg.evaluate("$('.hunt').textContent.includes(current.strategy)")
+ assert count('.move-grid button')==4
+ assert pg.evaluate("""async()=>{
+   const frames=$$('.move-grid .pose').map(el=>getComputedStyle(el));
+   const img=new Image();img.src=frames[0].backgroundImage.slice(5,-2);
+   await img.decode();
+   return img.src.endsWith('/arkveld-moves.png') && img.naturalWidth/img.naturalHeight===1.5 &&
+    frames.every(f=>f.backgroundImage===frames[0].backgroundImage) &&
+    new Set(frames.map(f=>f.backgroundPosition)).size===4;
+ }""")
+ click('[data-pose="0"]')
+ nav_y=pg.locator('#artbox [data-next]').bounding_box()['y']
+ for i in range(4):
+  assert count('.move-page:visible')==1
+  assert pg.evaluate("""i=>{
+    const page=$('.move-page[aria-hidden=false]'),m=current;
+    const [cue,answer]=[m.moves[0],m.moves[1],[m.tell,m.response],m.moves[2]][i];
+    return page.querySelector('h3').textContent===cue && page.querySelector('p').textContent===answer &&
+     getComputedStyle(page.querySelector('.pose')).backgroundPosition===getComputedStyle($$('.move-grid .pose')[i]).backgroundPosition;
+  }""",i)
+  assert pg.locator('#artbox [data-next]').bounding_box()['y']==nav_y
+  click('#artbox [data-next]')
+ pg.keyboard.press('ArrowLeft')
+ assert pg.inner_text('.move-nav span')=='4 / 4'
+ pg.keyboard.press('ArrowRight')
+ assert pg.inner_text('.move-nav span')=='1 / 4'
+ esc('#artbox')
+ visible('#reader')
+ click('.move-notes summary')
+ visible('.hunt .warning')
+ visible('.hunt .move')
+ print('Arkveld illustrated moves, captions, keyboard, paging and text alternative OK',flush=True)
  click('#reader .magnify')
  visible('#artbox .doodle')
  assert pg.evaluate("Math.abs($('#artbox .doodle').clientWidth-$('#artbox .doodle').clientHeight)<2")
@@ -293,13 +333,18 @@ with sync_playwright() as pw:
    for(const m of data){
     current=m;tab='quick';showGuide(m);if(!reader.open)reader.showModal();
     verify('#reader','quick');verify('.summary','quick');
+    verify('.hunt .tactic','tactic');
+    if(!m.opening.includes('\\n')||getComputedStyle($('.opening')).whiteSpace!=='pre-line')throw Error('paragraphs '+m.id);
+    if($$('.move-grid button').length!==(m.id==='a-arkveld'?4:0))throw Error('drawings '+m.id);
     if(!$('#panel').textContent.includes(m.weapon)||!$('#panel').textContent.includes(m.response))throw Error('quick '+m.id)
     if(!$('.hunt').textContent.includes(m.prep)||$('.opening').textContent!==m.opening||
-      m.moves.length<2||m.moves.length!==$$('.hunt .move').length||
-      !m.moves.every(([cue,answer],i)=>$$('.hunt h4')[i].textContent===cue && $$('.hunt .move p')[i].textContent===answer)||
+      $('.tactic h4').textContent!==m.tactic||$('.tactic p').textContent!==m.strategy||
+      m.moves.length<3||m.moves.length!==$$('.hunt .move').length||
+      !m.moves.every(([cue,answer],i)=>$$('.hunt .move h4')[i].textContent===cue && $$('.hunt .move p')[i].textContent===answer)||
       !$$('.sources a').some(a=>a.href===m.source))throw Error('walkthrough '+m.id);
     if(all){
      tab='arms';showArms();
+     if(!$('.practice').textContent.includes(m.strategy))throw Error('tactic '+m.id);
      for(const weapon in arms){
       $('#arm').value=weapon;
       $('#arm').dispatchEvent(new Event('change'));

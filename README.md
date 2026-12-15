@@ -16,7 +16,9 @@
 
 下载整个仓库后，直接用浏览器打开 `index.html` 即可。站点运行时无需安装依赖。修改 `tools/` 内的攻略资料后，用 Python 3 运行 `python tools/build.py` 更新 `monsters.js`。已安装 Playwright 和 Chrome 的环境可以运行 `python tools/verify.py` 做离线检查。
 
-`tools/encounters/` 按作品整理，每行依次为怪物名、参考链接、开局示范、出手时机、短暂空档的目标、倒地目标，之后用成对的动作与应对补充实战场景。各字段用竖线分开。`tools/preparation.txt` 以道具名或技能名为键，个别怪物以条目 ID 单独说明用法。
+`tools/world.txt`、`tools/rise.txt` 和 `tools/wilds.txt` 各行用空格分隔怪物名、属性、部位、推荐武器、准备项、关键打法、危险动作、应对和可选别名。关键打法用 `标题|正文`，会同时显示在实战页和推荐武器页。
+
+`tools/encounters/` 按作品整理，每行依次为怪物名、参考链接、开局示范、出手时机、短暂空档的目标、倒地目标，之后至少写三组实战问题与应对。各字段用竖线分开，正文用 `\n` 换段。`tools/preparation.txt` 以道具名或技能名为键，个别怪物以条目 ID 单独说明用法。
 
 ## 资料与插画
 

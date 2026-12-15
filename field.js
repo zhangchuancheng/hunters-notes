@@ -40,7 +40,7 @@ function showGuide(m){
  <section class="details">
  <div class="page-tabs">${[['quick','实战打法'],['zones','部位弱点'],['arms','武器选择'],['loot','素材报酬']].map(([k,t])=>`<button data-tab="${k}">${t}</button>`).join('')}</div>
  <div id="panel"></div>
- <div class="sources">${m.guide?external(m.guide,'实战参考'):''}${external(m.source,'招式资料（日文）')}${external(m.ref,'部位与报酬')}${external(m.link,'Kiranico')}${external(m.site,'狩猎资料')}</div>
+ <div class="sources">${m.guide?external(m.guide,m.id==='a-arkveld'?'萌新hiki · 太刀实战':'实战参考'):''}${external(m.source,m.id==='a-arkveld'?'GameWith · 招式演示':'招式资料（日文）')}${external(m.ref,'部位与报酬')}${external(m.link,'Kiranico')}${external(m.site,'狩猎资料')}</div>
  </section>
  <div class="horizon" role="img" aria-label="${games[m.game].scene}"></div>
  </div>`;
@@ -53,7 +53,54 @@ function renderPortrait(){
 function flip(){showCute=!showCute;renderPortrait()}
 function showArt(m){
  const cute=showCute||$('#portrait .peek.visible');
+ artbox.setAttribute('aria-label','查看怪物大图');
  artbox.innerHTML=`${closeBtn()}<div class="enlarged ${cute?'paper':''}">${cute?doodle(m):picture(m)}</div><div class="legend">${m.name} · ${cute?'猫车指南 AI 同人图':external(m.icon,'图像来源')}</div>`;
+ artbox.showModal();
+}
+// The four drawings are in reading order. The third illustrates the main warning.
+function illustratedMoves(m){
+ if(m.id!=='a-arkveld')return [];
+ return [
+  ['锁链二连砸','等第二下砸完再砍',...m.moves[0]],
+  ['起跳横扫','贴得近就迎着它滚',...m.moves[1]],
+  ['龙气连爆','往旁边跑，别往后滚',m.tell,m.response],
+  ['爆炸过后','用集中弱点攻击打锁链',...m.moves[2]]
+ ];
+}
+function pose(m,i){
+ return `<span class="pose" aria-hidden="true" style="background-image:url(assets/doodles/${m.slug}-moves.png);background-position:${i%2*100}% ${Math.floor(i/2)*100}%"></span>`;
+}
+function moveGrid(m,frames){
+ return `<h3 class="move-title">${icon('target')}看动作，找机会<small>${icon('full')}点图看拆招</small></h3>
+ <div class="move-grid">${frames.map(([name,tip],i)=>`
+  <button data-pose="${i}" aria-haspopup="dialog">${pose(m,i)}<b>${name}</b><span>${tip}</span></button>`).join('')}
+ </div>`;
+}
+function showMove(i){
+ const m=current,frames=illustratedMoves(m);
+ artbox.setAttribute('aria-label',m.name+'动作图解');
+ artbox.innerHTML=`<div class="move-book">
+  ${closeBtn()}<div class="move-pages" aria-live="polite">
+   ${frames.map(([name,,cue,answer],n)=>`
+    <section class="move-page"><h2>${m.name} · ${name}</h2>${pose(m,n)}<h3>${cue}</h3><p>${answer}</p></section>`).join('')}
+  </div>
+  <div class="move-nav"><button data-prev>${icon('left')}上一张</button><span></span><button data-next>下一张${icon('right')}</button></div>
+ </div>`;
+ function turn(delta){
+  i=(i+delta+frames.length)%frames.length;
+  $$('.move-page').forEach((page,n)=>page.setAttribute('aria-hidden',n!==i));
+  $('.move-nav span').textContent=`${i+1} / ${frames.length}`;
+  artbox.scrollTop=0;
+ }
+ $('.move-book [data-prev]').onclick=()=>turn(-1);
+ $('.move-book [data-next]').onclick=()=>turn(1);
+ $('.move-book').onkeydown=e=>{
+  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+   e.preventDefault();
+   turn(e.key==='ArrowLeft'?-1:1);
+  }
+ };
+ turn(0);
  artbox.showModal();
 }
 function showPanel(){
@@ -65,23 +112,29 @@ function showPanel(){
 }
 function showQuick(){
  const m=current,custom=lastWeapon!==m.weapon;
+ const frames=illustratedMoves(m);
+ const notes=`<div class="warning"><h3>当心<span></span>${m.tell}</h3><p>${m.response}</p></div>
+ ${frames.length?'':`<h3>${icon('target')}看动作，找机会</h3>`}
+ ${m.moves.map(([cue,answer])=>`<section class="move"><h4>${cue}</h4><p>${answer}</p></section>`).join('')}`;
  const bonus={
  'w-nergigante':'历战王常在普通拍爪后接突然的小跳重砸。第一掌打空也先留一次翻滚，等小跳落地再反击。',
  'w-velkhana':'历战王冲刺能甩落身上的猎人。等它开始吐息或倒地才用飞翔爪。',
- 'a-arkveld':'历战王的伤口恢复更快。先处理能打到的链刃，别等全身都出现伤口。'
+ 'a-arkveld':'打历战王锁刃龙时，伤口愈合得快。看到翅膀上有伤口，趁它收招就用集中弱点攻击破掉，留到下次倒地可能已经晚了。'
  };
  $('#panel').innerHTML=`<div class="summary">
  <button data-tab="zones"><small>${m.weak==='物理'?'优先选择':'推荐属性'}</small><b>${elements(m.weak)}</b></button>
  <button data-tab="zones"><small>重点部位</small><b>${icon('target')}${m.aim}</b></button>
  <button data-tab="arms"><small>${custom?'当前武器':'上手推荐'}</small><b>${icon('weapon')}${lastWeapon}</b></button></div>
  <section class="prose hunt">
+ ${frames.length?moveGrid(m,frames):''}
  ${custom?`<h3>${icon('weapon')}${lastWeapon}怎么打</h3>${practice(m)}`:''}
  <h3>${icon('weapon')}${custom?'开局示范':'第一轮怎么打'} · ${m.weapon}</h3><p class="opening">${m.opening}</p>
- ${!custom && !m.opening.includes('倒地') && m.id!=='w-zorah-magdaros'?`<p class="finish"><strong>倒地后</strong>　${longOpening(m)}</p>`:''}
- <h3>${icon('bag')}出发前准备</h3><p><strong>${m.item}</strong>　${m.prep}</p>
- <div class="warning"><h3>当心<span></span>${m.tell}</h3><p>${m.response}</p></div>
- <h3>${icon('target')}看动作，找机会</h3>
- ${m.moves.map(([cue,answer])=>`<section class="move"><h4>${cue}</h4><p>${answer}</p></section>`).join('')}
+ <section class="tactic"><h4>${m.tactic}</h4><p>${m.strategy}</p></section>
+ ${m.id==='a-arkveld'&&!custom?`<p class="finish"><strong>倒地后</strong>　${longOpening(m)}</p>`:''}
+ <h3>${icon('bag')}出发前准备</h3>
+ ${m.id==='a-arkveld'?'<p><strong>选太刀</strong>　锁翼刃在常态下不吃属性伤害。同档的太刀里，挑物理攻击高的那把。</p>':''}
+ <p><strong>${m.item}</strong>　${m.prep}</p>
+ ${frames.length?`<details class="move-notes"><summary>招式详解（文字版）${icon('down')}</summary>${notes}</details>`:notes}
  ${bonus[m.id]?`<p class="note">${bonus[m.id]}</p>`:''}
  <button class="outline" data-tab="arms">换一把武器看打法 ${icon('right')}</button></section>`;
 }
@@ -108,10 +161,13 @@ function affinity(row){
  return `${names.join('、')}属性肉质最高（${best}）`;
 }
 function longOpening(m){
+ if(m.id==='a-arkveld'&&lastWeapon==='太刀')return `对准${m.down}。还没到红刃，长按气刃斩蓄满，松手打大回旋再升一级。已经是红刃，就用气刃突刺接兜割。`;
  return arms[lastWeapon][2].replaceAll('@',m.down);
 }
 function practice(m){
- const first=arms[lastWeapon][1].replaceAll('@',m.near);
+ const first=m.id==='a-arkveld'&&lastWeapon==='太刀'
+  ?`用突刺打${m.near}，差半步就用踏步斩。锁链开始往回收就停，别追着链尖跑到它脸前。`
+  :arms[lastWeapon][1].replaceAll('@',m.near);
  const siege=m.id==='w-zorah-magdaros';
  return `<div class="move"><h4>出手机会 · ${m.window}</h4><p>${first}</p></div>
  <div class="move"><h4>${siege?'转移到屏障后':'确认倒地后'}</h4><p>${siege?'各武器都优先操作大炮和拘束弹。等它靠近船头再用击龙枪。':longOpening(m)}</p></div>`;
@@ -123,7 +179,7 @@ function showWeapon(){
  $('#advice').innerHTML=`<div class="prose practice">
  <h3>${icon('weapon')}${lastWeapon}打${m.name}</h3>
  ${practice(m)}
- ${lastWeapon===m.weapon?`<div class="move"><h4>这场的重点</h4><p>${m.strategy}</p></div>`:''}
+ ${lastWeapon===m.weapon?`<div class="move"><h4>${m.tactic}</h4><p>${m.strategy}</p></div>`:''}
  <button class="outline" data-tab="quick">回到实战打法 ${icon('right')}</button>
  </div>
  <div class="suggest"><h3>${icon('target')}${lastWeapon} · ${zoneLabel[d]}肉质</h3>
