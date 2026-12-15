@@ -10,13 +10,17 @@
  --body:"Microsoft YaHei UI","PingFang SC","Noto Sans CJK SC",sans-serif;
  --latin:Georgia,"Times New Roman",serif;
  /* journal.png contains the card on the left and five background strips on the right. */
- --stock:url(assets/journal.png);
+ --stock:url(assets/web/journal.webp);
  --binding:linear-gradient(105deg,#24242b,var(--charcoal));
  --vellum:var(--stock) no-repeat 99.4% 98.6% / 202% 545%;
- --map:url(assets/atlas-paper.png);
+ --map:url(assets/web/atlas-paper.webp);
  --stroke:url(assets/brush.svg) center / 100% 100% no-repeat;
  --trim:polygon(0 10px,10px 0,calc(100% - 10px) 0,100% 10px,100% calc(100% - 10px),calc(100% - 10px) 100%,10px 100%,0 calc(100% - 10px));
 }
+@media(max-width:700px){
+ :root{--stock:url(assets/web/journal-sm.webp);--map:url(assets/web/atlas-paper-sm.webp)}
+}
+html.hd{--stock:url(assets/journal.png);--map:url(assets/atlas-paper.png)}
 html{scrollbar-gutter:stable;background:#f6e8ce;scrollbar-color:#786747 #ecddc2}
 body{margin:0;position:relative;isolation:isolate;color:var(--ink);font:15px/1.6 var(--body);min-height:100vh;-webkit-font-smoothing:antialiased}
 body:before{content:"";position:fixed;inset:0;z-index:-1;background:var(--map) 50% 50% / 100% auto repeat-y;opacity:.76;pointer-events:none}
@@ -56,12 +60,19 @@ header{height:clamp(64px,4.6vw,78px);position:relative;z-index:1;background:line
 .help{margin-left:auto;padding-left:clamp(16px,2vw,36px);border-left:1px solid #fff6eb3b;font-size:clamp(15px,1.2vw,19px)}
 #savedTotal:not(:empty){font:italic 16px var(--latin);color:var(--signal)}
 
-/* Three panoramic plates in expeditions.png. The gutters stay outside the crop. */
+/* Only the HD view uses the original three-band panorama. */
+.direct main,.direct footer{display:none}
 .hero{position:relative;isolation:isolate;overflow:hidden;background:var(--vellum),var(--page);border-bottom:1px solid var(--tan)}
 #landscape,.hero:after{position:absolute;inset:0;pointer-events:none}
-#landscape{--band:.55%;z-index:-2;background:url(assets/expeditions.png) 39% var(--band)/max(100%,1210px) 305% no-repeat}
-[data-game=r] #landscape{--band:49.85%}
-[data-game=a] #landscape{--band:99.05%}
+#landscape{--band:.55%;--plate:100%;--cover:url(assets/web/cover-w.webp);z-index:-2;background:var(--cover) 39% var(--band)/max(100%,1210px) var(--plate) no-repeat}
+[data-game=r] #landscape{--band:49.85%;--cover:url(assets/web/cover-r.webp)}
+[data-game=a] #landscape{--band:99.05%;--cover:url(assets/web/cover-a.webp)}
+@media(max-width:510px){
+ #landscape{--cover:url(assets/web/cover-w-sm.webp)}
+ [data-game=r] #landscape{--cover:url(assets/web/cover-r-sm.webp)}
+ [data-game=a] #landscape{--cover:url(assets/web/cover-a-sm.webp)}
+}
+html.hd #landscape{--cover:url(assets/expeditions.png);--plate:305%}
 .hero:after{content:"";z-index:-1;background:linear-gradient(90deg,transparent 4%,#f7e8ce77 12%,#f7e8ced4 30%,transparent 46%)}
 .hero-inner{position:relative;display:flex;align-items:center;height:clamp(264px,20.9vw,394px)}
 .intro{width:clamp(422px,35vw,570px);margin-left:1.25%}
@@ -74,7 +85,7 @@ header{height:clamp(64px,4.6vw,78px);position:relative;z-index:1;background:line
 .headline{gap:14px;justify-content:center;margin:0 0 clamp(12px,1.34vw,22px)}
 h1{position:relative;font:normal clamp(68px,5.63vw,93px)/1.1 var(--brush);letter-spacing:-.073em;white-space:nowrap;color:#1f1b14}
 .lettered h1{color:transparent;text-shadow:none}
-.lettered h1:before{content:"";position:absolute;inset:-6% -2% -10% -6%;background:url(assets/lettering.png) center 3% / 100% 290% no-repeat;pointer-events:none}
+.lettered h1:before{content:"";position:absolute;inset:-6% -2% -10% -6%;background:var(--lettering) center 3% / 100% 290% no-repeat;pointer-events:none}
 .lettered:not([data-mode=book]) h1:before{inset:-5% -3% -5%;background-size:143% 318%;background-position:50% 53.2%}
 .lettered[data-mode=saved] h1:before{background-position:53% 98.8%;background-size:132% 318%}
 @media(forced-colors:active){.lettered h1:before{display:none}}
@@ -160,6 +171,9 @@ option{background:var(--paper);color:var(--text);font-weight:400}
 .card:hover,.card:has(.entry:focus-visible){box-shadow:0 5px 14px #50361138,0 0 0 1px #b49452}
 .entry{display:block;width:100%;height:100%;position:relative}
 .poster{display:block;position:relative}
+.poster:has([data-src],.pending):before{content:"";position:absolute;inset:26% 30% 20%;background:url(assets/guild.svg) center/contain no-repeat;opacity:.12}
+.poster .pending,.poster [data-src]{opacity:0}
+.poster .doodle>span{transition:opacity .16s}
 .specimen{height:100%;width:100%;object-fit:contain;display:block;filter:drop-shadow(0 3px 1px #51330a20);transition:opacity .16s}
 .cards .card{container-type:inline-size;background:var(--stock) left top / 200.4% 100% no-repeat,var(--paper)}
 .cards .entry{display:flex;flex-direction:column;align-items:stretch;padding:0 0 5.2cqw}
@@ -231,12 +245,9 @@ option{background:var(--paper);color:var(--text);font-weight:400}
 #empty p{margin:10px 0 24px}
 #empty button{margin:auto}
 .outline{gap:8px;display:inline-flex;padding:0 16px;color:var(--charcoal);font-weight:700}
-/* The active entry may belong to a different game than the list underneath it. */
-[data-game=w],.page[data-edition=w]{--vista:url(assets/ancient-forest.png)}
-[data-game=r],.page[data-edition=r]{--vista:url(assets/kamura.png)}
-[data-game=a],.page[data-edition=a]{--vista:url(assets/windward-plains.png)}
 /* The hunter stands one fifth of the way across each 3:1 panorama. */
-.horizon{background:var(--vista) 19% 53%/cover no-repeat;mask-image:linear-gradient(transparent,#000 16%);pointer-events:none}
+.horizon{position:relative;mask-image:linear-gradient(transparent,#000 16%);pointer-events:none}
+.horizon img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:19% 53%}
 main>.horizon{width:100%;aspect-ratio:3;min-height:176px;margin-top:26px}
 footer{background:var(--binding);border-top:2px solid var(--amber);color:var(--paper)}
 footer .wrap{padding:19px 42px 19px 0;gap:14px;font-size:14px}
@@ -424,7 +435,7 @@ aside{align-self:start;border:1px solid var(--rule);border-radius:2px;overflow:h
 @media(min-width:1051px) and (max-height:920px){
  header{height:clamp(56px,7.3vh,66px)}
  .hero-inner{height:clamp(224px,30.8vh,283px)}
- #landscape{top:50%;bottom:auto;height:max(100%,20.5vw);transform:translateY(-50%);background-size:max(100%,1120px) 305%}
+ #landscape{top:50%;bottom:auto;height:max(100%,20.5vw);transform:translateY(-50%);background-size:max(100%,1120px) var(--plate)}
  .intro{width:min(36vw,54vh);min-width:393px}
  h1{font-size:clamp(60px,8.6vh,80px)}
  .headline{margin-bottom:15px}.kicker{font-size:13px;margin-bottom:3px}
@@ -475,7 +486,7 @@ aside{align-self:start;border:1px solid var(--rule);border-radius:2px;overflow:h
  .brand span{font-size:26px}.brand img{width:34px}
  .mast nav button{gap:6px}
  .hero-inner{height:244px}.hero:after{background:linear-gradient(90deg,#faedd8ba,#f7e8cec9 38%,transparent 57%)}
- #landscape{background-size:1060px 305%}
+ #landscape{background-size:1060px var(--plate)}
  .intro{width:47%}.headline{margin-bottom:15px}h1{font-size:6.7vw}
  #hot{font-size:12px}#hot button{padding:3px 5px}
  .games{gap:6px;height:54px}.games button{font-size:17px}.games .crest{width:32px}
@@ -512,7 +523,7 @@ aside{align-self:start;border:1px solid var(--rule);border-radius:2px;overflow:h
  .mast nav{order:3;height:45px;width:100%;justify-content:space-between;gap:4px;padding:0 2%}
  .mast nav button{font-size:14px;padding:0;gap:5px;letter-spacing:0;padding-bottom:5px}
  .hero-inner{height:auto;padding:0 0 16px}
- #landscape{height:clamp(152px,39vw,209px);background-size:max(710px,180%) 305%;background-position-x:50%;mask-image:linear-gradient(#000 72%,transparent)}
+ #landscape{height:clamp(152px,39vw,209px);background-size:max(710px,180%) var(--plate);background-position-x:50%;mask-image:linear-gradient(#000 72%,transparent)}
  .hero:after{background:linear-gradient(180deg,transparent 36%,#faecd600 47%,#faecd695 60%,transparent 90%)}
  .intro{width:100%;padding:clamp(130px,33vw,175px) 1.5% 0;margin:0}
  .headline{margin-bottom:15px;gap:11px}

@@ -1,6 +1,8 @@
 # 猫车指南
 
-**[打开在线图鉴](https://zhangchuancheng.github.io/hunters-notes/)**
+**[打开在线图鉴](https://zhangchuancheng.github.io/hunters-notes/)** · [高清原图模式](https://zhangchuancheng.github.io/hunters-notes/?hd=1)
+
+默认的快速版按屏幕尺寸加载插画，滚到卡片或页底时再加载相应图片。打开「图鉴说明」可以切换画质。高清版使用原始图片，两种模式共用本机浏览器里的收藏。想保留优化前的整套网页，可以下载 [高清原版存档](https://github.com/zhangchuancheng/hunters-notes/tree/hd-2026-12-15)。
 
 收录《怪物猎人 世界·冰原》《崛起·曙光》和《荒野》共 183 条大型怪物攻略。选择作品，搜索怪物名、别名、招式或素材，就能查看弱点部位、属性、武器建议和招式应对。
 
@@ -23,6 +25,12 @@
 `tools/encounters/` 按作品整理，每行依次为怪物名、参考链接、开局示范、出手时机、短暂空档的目标、倒地目标，之后至少写三组实战问题与应对。各字段用竖线分开，正文用 `\n` 换段。`tools/preparation.txt` 以道具名或技能名为键，个别怪物以条目 ID 单独说明用法。
 
 `tools/illustrations.json` 按图集文件名和怪物条目 ID 关联动作图。每格依次记录招式序号、短标题、应对提示和原图中的左上角坐标及宽高。序号 0 指向危险动作，其余从 1 开始对应同一作品的招式详解。原图放在 `assets/doodles/`。
+
+## 图片维护
+
+保留 `assets/` 下的高清原图。更新 PNG 或图标后，在装有 Node.js 和 sharp 的环境里运行 `node tools/images.cjs` 重建 `assets/web/` 下的 WebP 和 AVIF。原有的 WebP 招式图集由两个版本共用，无需重复转码。
+
+在线版的 `sw.js` 只缓存访问过的压缩图片。替换同名图片时递增 `sw.js` 中的缓存版本号，让浏览器在新版本生效后清理旧图。HTML、脚本和攻略数据由浏览器正常加载。
 
 ## 资料与插画
 

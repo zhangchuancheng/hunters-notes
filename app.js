@@ -7,9 +7,15 @@ const games={
 };
 const data=window.MONSTERS, byID=Object.fromEntries(data.map(m=>[m.id,m]));
 // Keep the text heading until the transparent wordmarks are available locally.
-const lettering=new Image();
-lettering.onload=()=>document.body.classList.add('lettered');
-lettering.src='assets/lettering.png';
+function revealBook(){
+ document.documentElement.classList.remove('direct');
+ const lettering=new Image();
+ lettering.onload=()=>{
+  document.body.style.setProperty('--lettering',`url("${lettering.src}")`);
+  document.body.classList.add('lettered');
+ };
+ lettering.src=hd?'assets/lettering.png':'assets/web/lettering.webp';
+}
 const local={
  get(k,def){try{return JSON.parse(localStorage.getItem('field.v1.'+k)??'null')??def}catch{return def}},
  set(k,v){try{localStorage.setItem('field.v1.'+k,JSON.stringify(v));return true}catch{return false}}
@@ -42,11 +48,60 @@ function mark(m){
  const on=saved.has(m.id);
  return `<button class="bookmark" data-fav="${m.id}" ${sel(on)} title="${on?'取消收藏':'收藏'}${m.name}" aria-label="${on?'取消收藏':'收藏'}${m.name}">${icon('save')}</button>`;
 }
+// The guide and the catalogue can be showing different editions at the same time.
+function scenery(g){
+ const name={w:'ancient-forest',r:'kamura',a:'windward-plains'}[g];
+ const base='assets/web/'+name, alt=games[g].scene;
+ if(hd)return `<img alt="${alt}" src="assets/${name}.png">`;
+ return `<picture>
+  <source media="(max-width:700px)" type="image/avif" srcset="${base}-sm.avif">
+  <source media="(max-width:700px)" srcset="${base}-sm.webp">
+  <source type="image/avif" srcset="${base}.avif">
+  <img alt="${alt}" decoding="async" src="${base}.webp">
+ </picture>`;
+}
+function loadArt(el){
+ if(el.dataset.scene){
+  el.innerHTML=scenery(el.dataset.scene);
+  delete el.dataset.scene;
+  return;
+ }
+ const src=el.dataset.src;
+ if(!src)return;
+ delete el.dataset.src;
+ const img=el.tagName==='IMG'?el:new Image();
+ el.classList.add('pending');
+ img.onload=()=>{
+  if(img!==el)el.style.backgroundImage=`url("${src}")`;
+  el.classList.remove('pending');
+ };
+ img.onerror=()=>el.classList.remove('pending');
+ img.src=src;
+}
+// Watch only the current results. Filtering or changing games removes the old cards.
+function artObserver(){
+ if(!window.IntersectionObserver)return null;
+ return new IntersectionObserver((entries,observer)=>{
+  for(const {target,isIntersecting} of entries){
+   if(!isIntersecting||!target.isConnected)continue;
+   observer.unobserve(target);
+   loadArt(target);
+  }
+ },{rootMargin:'260px 0px'});
+}
+const catalogueArt=artObserver(),guideArt=artObserver();
+function watchArt(root,observer){
+ observer?.disconnect();
+ for(const el of root.querySelectorAll('[data-src],[data-scene]')){
+  if(observer)observer.observe(el);
+  else loadArt(el);
+ }
+}
 function doodleFile(m){
  const source=m.art<0?m.slug:`collection-${Math.floor(m.art/16)}`;
- return `assets/doodles/${source}.png`;
+ return hd?`assets/doodles/${source}.png`:`assets/web/doodles/${source}.webp`;
 }
-function doodle(m){
+function doodle(m,lazy=false){
  let grid='';
  if(m.frame){
   // The space between drawings varies across sheets. Center the measured subject in a square.
@@ -54,7 +109,9 @@ function doodle(m){
   const [sw,sh]=Math.floor(m.art/16)===9?[1774,887]:[1254,1254];
   grid=`width:${92*w/side}%;height:${92*h/side}%;background-size:${100*sw/w}% ${100*sh/h}%;background-position:${100*x/(sw-w)}% ${100*y/(sh-h)}%;`;
  }
- return `<span class="doodle" role="img" aria-label="${m.name}的手绘形象"><span class="${m.frame?'tile':'original'}" style="background-image:url('${doodleFile(m)}');${grid}"></span></span>`;
+ const file=doodleFile(m);
+ const source=lazy?`data-src="${file}" style="${grid}"`:`style="background-image:url('${file}');${grid}"`;
+ return `<span class="doodle" role="img" aria-label="${m.name}的手绘形象"><span class="${m.frame?'tile':'original'}" ${source}></span></span>`;
 }
 function peek(m){
  return `<span class="peek" data-peek="${m.id}" aria-hidden="true"></span>`;
@@ -82,15 +139,16 @@ document.addEventListener('pointerenter',e=>{
   layer.classList.remove('visible');
  },{once:true});
 },true);
-function picture(m){
- return `<img class="specimen game-icon" loading="lazy" src="assets/icons/${m.ico}" alt="${m.name}">`;
+function picture(m,view='portrait'){
+ const url=hd||view==='full'?`assets/icons/${m.ico}`:`assets/web/icons/${m.id}.webp`;
+ return `<img class="specimen game-icon" decoding="async" ${view==='card'?'data-src':'src'}="${url}" alt="${m.name}">`;
 }
 function card(m){
  const label=`${m.name} ${games[m.game].name}`;
  const album=mode==='gallery',line=layout==='lines';
  return `<article class="card${album?' drawn':''}">
  <button class="entry" data-read="${m.id}" aria-label="查看${label}">
-  <span class="poster">${album?doodle(m):picture(m)+peek(m)}${!line&&!album?`<span class="chip">${m.species}</span>`:''}</span>
+  <span class="poster">${album?doodle(m,true):picture(m,'card')+peek(m)}${!line&&!album?`<span class="chip">${m.species}</span>`:''}</span>
   <span class="caption">
    <span class="c-name"><strong class="${m.name.length>=6?'long':''}">${m.name}</strong><small class="${m.en.length>17?'long':''}">${m.en}</small></span>
    ${album||line?tag(m):''}
@@ -102,7 +160,11 @@ function card(m){
 function header(){
  const a=games[game], h=data.find(m=>m.game===game&&m.name===a.face);
  document.body.dataset.game=game;
- $('main .horizon').setAttribute('aria-label',a.scene);
+ const vista=$('main .horizon');
+ if(vista.dataset.edition!==game){
+  vista.replaceChildren();
+  vista.dataset.scene=vista.dataset.edition=game;
+ }
  document.body.dataset.mode=mode;
  const [title,sub]={book:['大型怪物图鉴','MONSTER HUNTER'],gallery:['萌龙画册','MONSTER SKETCHBOOK'],saved:['我的收藏','HUNTER’S COLLECTION']}[mode];
  $('#title').textContent=title;
@@ -140,6 +202,7 @@ function results(){
  const grid=$('#results');
  grid.className=layout;
  grid.innerHTML=list.map(card).join('');
+ watchArt($('main'),catalogueArt);
  $('#empty').hidden=!!list.length;
  const noSave=!saved.size&&mode==='saved';
  $('#empty h3').textContent=noSave?'还没有收藏怪物':'当前作品没有匹配的怪物';
@@ -240,6 +303,15 @@ document.onkeydown=e=>{
 window.addEventListener('scroll',()=>$('#top').hidden=scrollY<580,{passive:true});
 $('#top').onclick=()=>scrollTo(0,0);
 $$('[data-icon]').forEach(i=>i.outerHTML=icon(i.dataset.icon));
-if(byID[location.hash.slice(1)])game=byID[location.hash.slice(1)].game;
+const initial=byID[location.hash.slice(1)];
+if(initial){
+ game=initial.game;
+ reader.addEventListener('close',revealBook,{once:true});
+}else revealBook();
 header();
 if(location.hash)syncEntry();
+if(location.protocol!=='file:'&&'serviceWorker' in navigator){
+ window.addEventListener('load',()=>{
+  navigator.serviceWorker.register('./sw.js').catch(e=>console.warn('图片缓存不可用',e));
+ },{once:true});
+}

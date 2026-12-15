@@ -42,8 +42,9 @@ function showGuide(m){
  <div id="panel"></div>
  <div class="sources">${m.guide?external(m.guide,m.id==='a-arkveld'?'萌新hiki · 太刀实战':'实战参考'):''}${external(m.source,m.id==='a-arkveld'?'GameWith · 招式演示':'招式资料（日文）')}${external(m.ref,'部位与报酬')}${external(m.link,'Kiranico')}${external(m.site,'狩猎资料')}</div>
  </section>
- <div class="horizon" role="img" aria-label="${games[m.game].scene}"></div>
+ <div class="horizon" data-scene="${m.game}"></div>
  </div>`;
+ watchArt(reader,guideArt);
  renderPortrait();showPanel();
 }
 function renderPortrait(){
@@ -54,7 +55,7 @@ function flip(){showCute=!showCute;renderPortrait()}
 function showArt(m){
  const cute=showCute||$('#portrait .peek.visible');
  artbox.setAttribute('aria-label','查看怪物大图');
- artbox.innerHTML=`${closeBtn()}<div class="enlarged ${cute?'paper':''}">${cute?doodle(m):picture(m)}</div><div class="legend">${m.name} · ${cute?'猫车指南 AI 同人图':external(m.icon,'图像来源')}</div>`;
+ artbox.innerHTML=`${closeBtn()}<div class="enlarged ${cute?'paper':''}">${cute?doodle(m):picture(m,'full')}</div><div class="legend">${m.name} · ${cute?'猫车指南 AI 同人图':external(m.icon,'图像来源')}</div>`;
  artbox.showModal();
 }
 // Zero links to the main warning. Other numbers refer to the game's own move list.
@@ -62,13 +63,17 @@ function illustratedMoves(m){
  if(!m.illustration)return [];
  return m.illustration.panels.map(([n,name,tip])=>[name,tip,...(n?m.moves[n-1]:[m.tell,m.response])]);
 }
+function moveFile(m){
+ const file=m.illustration.file;
+ return !hd&&file==='arkveld-moves.png'?'assets/web/doodles/arkveld-moves.webp':'assets/doodles/'+file;
+}
 function pose(m,i){
- const {file,size:[sw,sh],panels}=m.illustration;
+ const {size:[sw,sh],panels}=m.illustration;
  const [,,,x,y,w,h]=panels[i];
  // Center the measured artwork without stretching it to the proportions of the tile.
  const width=Math.max(w,h*1.5);
  const bounds=`width:${100*w/width}%;height:${150*h/width}%;background-size:${100*sw/w}% ${100*sh/h}%;background-position:${100*x/(sw-w)}% ${100*y/(sh-h)}%`;
- return `<span class="pose" aria-hidden="true"><span style="background-image:url(assets/doodles/${file});${bounds}"></span></span>`;
+ return `<span class="pose" aria-hidden="true"><span style="background-image:url(${moveFile(m)});${bounds}"></span></span>`;
 }
 function moveGrid(m,frames){
  return `<h3 class="move-title">${icon('target')}看动作，找机会<small>${icon('full')}点图看拆招</small></h3>
@@ -262,6 +267,8 @@ function showLoot(rank){
 function showManual(){
  manual.innerHTML=`${closeBtn()}<div class="prose">
  <h2 id="about-title">图鉴说明</h2>
+ <h3>图片画质</h3>
+ <p>${hd?'当前为高清版，使用原始图片，首次加载需要更多流量。':'当前为快速版，图片按需加载，点开放大图标可以查看原图。'} <a href="${hd?'./index.html':'?hd=1'}">切换到${hd?'快速版':'高清版'}</a></p>
  <h3>从哪一作开始？</h3>
  <p>选中游戏，在搜索框里输入怪物名、昵称、招式或素材。可以把几个词用空格隔开，例如「灭尽龙 白刺」。按 / 快速搜索。三部作品及资料片共收录 183 条攻略，萌龙画册收录 156 张萌图。</p>
  <h3>刚才那招怎么躲？</h3>

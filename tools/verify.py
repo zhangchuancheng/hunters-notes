@@ -14,6 +14,9 @@ with sync_playwright() as pw:
  pg.on("pageerror",lambda e:errors.append(str(e)))
  pg.on("console",lambda c:errors.append(c.text) if c.type=='error' else None)
  pg.on("requestfailed",lambda r:errors.append(r.url) if r.failure!='net::ERR_ABORTED' else None)
+ initial_requests=[]
+ def collect(req):initial_requests.append(req.url)
+ pg.on('request',collect)
  pg.set_default_timeout(5000)
  pg.goto(url)
  def click(s):pg.locator(s).first.click()
@@ -40,14 +43,28 @@ with sync_playwright() as pw:
  brand='猫车指南'
  assert pg.inner_text('.brand span')==pg.inner_text('footer span:first-of-type')==brand
  assert pg.title().endswith(brand)
+ pg.wait_for_function("() => document.querySelector('.poster .game-icon')?.naturalWidth>0")
+ pg.remove_listener('request',collect)
+ assert any(f.endswith('/web/cover-w.webp') for f in initial_requests),initial_requests
+ assert not any(any(s in f for s in ('ancient-forest','collection-','moves-','expeditions.png')) for f in initial_requests)
+ assert pg.evaluate("!hd && $$('.poster img[data-src]').length>40 && !$('main .horizon img')")
  img=pg.evaluate("""async ()=>{
   const files=new Set(['guild.svg','corner.svg','brush.svg','expeditions.png','atlas-paper.png','journal.png','lettering.png','ancient-forest.png','kamura.png','windward-plains.png'].map(f=>'assets/'+f));
+  for(const name of ['cover-w','cover-r','cover-a','journal','atlas-paper','ancient-forest','kamura','windward-plains']){
+    for(const suffix of ['','-sm']){
+      files.add('assets/web/'+name+suffix+'.webp');
+      if(['ancient-forest','kamura','windward-plains'].includes(name))files.add('assets/web/'+name+suffix+'.avif');
+    }
+  }
+  files.add('assets/web/lettering.webp');
   const sheets=new Map(),rects=new Set();
   for(const m of data){
     files.add('assets/icons/'+m.ico);
+    files.add('assets/web/icons/'+m.id+'.webp');
     files.add(doodleFile(m));
     const {file,size,panels}=m.illustration;
-    const src='assets/doodles/'+file;
+    files.add('assets/doodles/'+file);
+    const src=moveFile(m);
     files.add(src);sheets.set(src,size);
     for(const [,,,x,y,w,h] of panels){
       const rect=[src,x,y,w,h].join('|');
@@ -71,30 +88,31 @@ with sync_playwright() as pw:
  }""")
  print('Decoded images:',img,'and Brush font',flush=True)
  assert pg.evaluate("document.body.classList.contains('lettered')")
- vistas={'w':('ancient-forest.png','噗吱猪'),'r':('kamura.png','蓝色呆猫'),'a':('windward-plains.png','圣白翼骑装')}
+ vistas={'w':('ancient-forest','噗吱猪'),'r':('kamura','蓝色呆猫'),'a':('windward-plains','圣白翼骑装')}
  def check_vista(container,key):
   scene=pg.locator(container+' .horizon')
   file,subject=vistas[key]
-  actual=scene.evaluate("""async el=>{
-    const css=getComputedStyle(el), img=new Image();
-    img.src=css.backgroundImage.slice(5,-2);
+  scene.scroll_into_view_if_needed()
+  actual=scene.locator('img').evaluate("""async img=>{
+    const css=getComputedStyle(img);
     await img.decode();
-    return [img.src, img.naturalWidth / img.naturalHeight, css.backgroundPosition, css.backgroundSize];
+    return [img.currentSrc, img.naturalWidth / img.naturalHeight, css.objectPosition, css.objectFit];
   }""")
-  assert actual[0].endswith('/'+file) and actual[1:]==[3,'19% 53%','cover'],actual
-  assert subject in scene.get_attribute('aria-label')
+  assert actual[0].endswith('/'+file+'.avif') and actual[1:]==[3,'19% 53%','cover'],actual
+  assert subject in scene.locator('img').get_attribute('alt')
   assert scene.is_visible()
+  pg.evaluate("s=>(s==='main'?window:reader).scrollTo(0,0)",container)
  check()
  for key,qty in [('w',71),('r',78),('a',34)]:
   switch(key)
   check_vista('main',key)
-  assert pg.evaluate("getComputedStyle($('#landscape')).backgroundImage.includes('expeditions.png')")
+  assert pg.evaluate("getComputedStyle($('#landscape')).backgroundImage.includes('cover-'+game+'.webp')")
   assert count('.entry')==qty
   assert count('.entry .game-icon')==qty
-  assert pg.evaluate("""()=>new Set($$('.entry .game-icon').map(img=>img.src)).size===$$('.entry').length &&
+  assert pg.evaluate("""()=>new Set($$('.entry .game-icon').map(img=>img.dataset.src||img.getAttribute('src'))).size===$$('.entry').length &&
     $$('.entry').every(card=>{
       const m=byID[card.dataset.read], image=card.querySelector('.poster .game-icon');
-      return m.ico===m.id+'.png' && image.getAttribute('src')==='assets/icons/'+m.ico && image.alt===m.name &&
+      return m.ico===m.id+'.png' && (image.dataset.src||image.getAttribute('src'))==='assets/web/icons/'+m.id+'.webp' && image.alt===m.name &&
         card.querySelector('.peek').dataset.peek===m.id;
     })""")
   assert count('.poster .doodle')==0
@@ -105,7 +123,7 @@ with sync_playwright() as pw:
   assert pg.evaluate('current.name===games[game].face')
   assert pg.inner_text('#reader .reader-top span')==brand
   check_vista('#reader',key)
-  assert pg.evaluate("$('#portrait img').getAttribute('src')==='assets/icons/'+current.ico")
+  assert pg.evaluate("$('#portrait img').getAttribute('src')==='assets/web/icons/'+current.id+'.webp'")
   click('#reader [data-art]')
   visible('#artbox .game-icon')
   assert pg.evaluate("$('#artbox img').getAttribute('src')==='assets/icons/'+current.ico && $('#artbox a').href===current.icon")
@@ -239,7 +257,7 @@ with sync_playwright() as pw:
   click('[data-cross='+key+'-rathian]')
   assert pg.url.endswith('#'+key+'-rathian')
   assert count('#portrait .game-icon')==1
-  assert pg.evaluate("$('#portrait img').getAttribute('src')") == 'assets/icons/'+key+'-rathian.png'
+  assert pg.evaluate("$('#portrait img').getAttribute('src')") == 'assets/web/icons/'+key+'-rathian.webp'
   assert pg.evaluate("current.game")==key
   check_vista('#reader',key)
   assert pg.locator('#reader-title').inner_text()=='雌火龙'
@@ -298,7 +316,7 @@ with sync_playwright() as pw:
    const frames=$$('.move-grid .pose>span').map(el=>getComputedStyle(el));
    const img=new Image();img.src=frames[0].backgroundImage.slice(5,-2);
    await img.decode();
-   return img.src.endsWith('/arkveld-moves.png') && img.naturalWidth/img.naturalHeight===1.5 &&
+   return img.src.endsWith('/arkveld-moves.webp') && img.naturalWidth/img.naturalHeight===1.5 &&
     frames.every(f=>f.backgroundImage===frames[0].backgroundImage) &&
     new Set(frames.map(f=>f.backgroundPosition)).size===4;
  }""")
@@ -358,9 +376,9 @@ with sync_playwright() as pw:
       const [cue,answer]=n?m.moves[n-1]:[m.tell,m.response];
       const page=$('.move-page[aria-hidden=false]');
       const pic=button.querySelector('.pose>span'),rect=pic.getBoundingClientRect();
-      const src=pic.style.backgroundImage;
+      const src=getComputedStyle(pic).backgroundImage.slice(5,-2);
       if(button.querySelector('b').textContent!==name||button.lastElementChild.textContent!==tip||
-        !src.includes('/'+m.illustration.file)||rect.width<40||Math.abs(rect.width/rect.height-w/h)>.02||
+        src!==new URL(moveFile(m),document.baseURI).href||rect.width<40||Math.abs(rect.width/rect.height-w/h)>.02||
         page.querySelector('.pose>span').style.cssText!==pic.style.cssText||
         page.querySelector('h2').textContent!==m.name+' · '+name||
         page.querySelector('h3').textContent!==cue||page.querySelector('p').textContent!==answer||
@@ -417,9 +435,29 @@ with sync_playwright() as pw:
  pg.reload()
  visible('#reader')
  assert pg.inner_text('#reader-title')=='白炽龙'
+ assert pg.evaluate("document.documentElement.classList.contains('direct') && !$('.poster img[src]')")
  click('.reader-top [data-close]')
  hidden('#reader')
  assert not pg.evaluate('location.hash')
+ pg.wait_for_function("()=>$('.poster img')?.naturalWidth>0 && !document.documentElement.classList.contains('direct')")
+ click('header [data-help]')
+ click('#manual [href="?hd=1"]')
+ pg.wait_for_function("()=>hd&&document.body.classList.contains('lettered')")
+ assert pg.evaluate("""()=>getComputedStyle($('#landscape')).backgroundImage.includes('expeditions.png') &&
+  getComputedStyle(document.body,':before').backgroundImage.includes('atlas-paper.png') &&
+  getComputedStyle($('.card')).backgroundImage.includes('journal.png') &&
+  getComputedStyle($('h1'),':before').backgroundImage.includes('lettering.png')""")
+ pg.wait_for_function("()=>$('.poster img')?.currentSrc.endsWith('/icons/w-nergigante.png')")
+ page('gallery')
+ pg.wait_for_function("()=>$('.poster .doodle span').style.backgroundImage.includes('nergigante.png')")
+ switch('a')
+ click('.entry[data-read=a-arkveld]')
+ assert pg.evaluate("$('.move-grid .pose span').style.backgroundImage.includes('arkveld-moves.png')")
+ esc('#reader')
+ click('header [data-help]')
+ click('#manual [href="./index.html"]')
+ pg.wait_for_function("()=>!hd && document.body.classList.contains('lettered')")
+ print('On-demand loading, deep links and original image switch OK',flush=True)
  browser.close()
  check()
  assert not problems,problems

@@ -6,9 +6,28 @@
   <meta name="theme-color" content="#19191d">
   <title>猫车指南 · 大型怪物图鉴</title>
   <link rel="icon" href="assets/guild.svg">
-  <link rel="preload" as="image" href="assets/expeditions.png">
-  <link rel="preload" as="image" href="assets/journal.png">
-  <link rel="stylesheet" href="style.css?v=moves1">
+  <link rel="preload" as="style" href="style.css?v=light1">
+  <script>
+    const hd = new URLSearchParams(location.search).get('hd') === '1';
+    document.documentElement.classList.toggle('hd', hd);
+    if (/^#[wra]-/.test(location.hash)) document.documentElement.classList.add('direct');
+    function preloadArt(src) {
+      const link = document.createElement('link');
+      link.rel = 'preload';
+      link.as = 'image';
+      link.href = 'assets/' + src;
+      document.head.append(link);
+    }
+    preloadArt(hd ? 'journal.png' : 'web/journal' + (matchMedia('(max-width:700px)').matches ? '-sm' : '') + '.webp');
+    if (!document.documentElement.classList.contains('direct')) {
+      preloadArt(hd ? 'expeditions.png' : 'web/cover-w' + (matchMedia('(max-width:510px)').matches ? '-sm' : '') + '.webp');
+    }
+  </script>
+  <link rel="stylesheet" href="style.css?v=light1">
+  <script defer src="monsters.js?v=moves1"></script>
+  <script defer src="icons.js"></script>
+  <script defer src="field.js?v=light1"></script>
+  <script defer src="app.js?v=light1"></script>
 </head>
 <body data-game="w">
   <header>
@@ -55,7 +74,7 @@
       <div id="results" class="cards"></div>
       <div id="empty" hidden><i data-icon="search"></i><h3></h3><p></p><button id="reset" class="outline"></button></div>
     </div>
-    <div class="horizon" role="img" aria-label="猎人背对我们站在古代树森林的岩台上，穿蓝白条纹睡衣的噗吱猪趴在他肩头回望"></div>
+    <div class="horizon"></div>
   </main>
   <footer><div class="wrap"><img src="assets/guild.svg" alt=""><span>猫车指南</span><span>非官方狩猎图鉴</span><button data-help>资料来源与说明</button></div></footer>
   <button id="top" hidden aria-label="回到顶部"><i data-icon="up"></i></button>
@@ -63,8 +82,4 @@
   <dialog id="manual" aria-labelledby="about-title"></dialog>
   <dialog id="artbox" aria-label="查看怪物大图"></dialog>
   <div id="notice" role="status"></div>
-  <script src="monsters.js?v=moves1"></script>
-  <script src="icons.js"></script>
-  <script src="field.js?v=moves1"></script>
-  <script src="app.js?v=moves1"></script>
 </body></html>
