@@ -27,7 +27,7 @@ function showGuide(m){
  lastWeapon=m.weapon;damage=arms[lastWeapon][0];
  dropKind=['大师','上位','下位'].find(n=>m.loot[n]);
  const versions=data.filter(x=>x.slug===m.slug);
- reader.innerHTML=`<div class="reader-top"><div>${crest(m.game)}<span>猎人手记</span>${icon('right')}<b>${games[m.game].name}${games[m.game].exp?' · '+games[m.game].exp:''}</b></div>
+ reader.innerHTML=`<div class="reader-top"><div>${crest(m.game)}<span>猫车指南</span>${icon('right')}<b>${games[m.game].name}${games[m.game].exp?' · '+games[m.game].exp:''}</b></div>
  <div>${mark(m)}${closeBtn()}</div></div>
  <div class="page" data-edition="${m.game}">
  <aside>
@@ -53,7 +53,7 @@ function renderPortrait(){
 function flip(){showCute=!showCute;renderPortrait()}
 function showArt(m){
  const cute=showCute||$('#portrait .peek.visible');
- artbox.innerHTML=`${closeBtn()}<div class="enlarged ${cute?'paper':''}">${cute?doodle(m):picture(m)}</div><div class="legend">${m.name} · ${cute?'猎人手记 AI 同人图':external(m.icon,'图像来源')}</div>`;
+ artbox.innerHTML=`${closeBtn()}<div class="enlarged ${cute?'paper':''}">${cute?doodle(m):picture(m)}</div><div class="legend">${m.name} · ${cute?'猫车指南 AI 同人图':external(m.icon,'图像来源')}</div>`;
  artbox.showModal();
 }
 function showPanel(){
@@ -191,6 +191,6 @@ function showManual(){
  <h3>资料与图像</h3>
  <p>截至 2026 年 12 月 14 日。怪物名录参考 ${external('https://mhworld.kiranico.com/zh/monsters','世界和冰原')}、${external('https://mhrise.kiranico.com/zh/data/monsters?view=lg','崛起和曙光')}、${external('https://mhwilds.kiranico.com/zh/data/monsters','荒野')}。数值和素材参考 ${external('https://www.mhquery.com/','MHQuery')}，无法确定触发条件的记录标为「状态未明」，仅供对照。历战王名单参考 ${external('https://monsterhunterwiki.org/wiki/Tempered_Monsters','Monster Hunter Wiki')}。</p>
  <p>攻略综合游戏资料、${external('https://gamewith.jp/mhwilds/494230','GameWith')} 以及玩家实战心得整理。各条目下方可打开对应资料。《世界·冰原》的原版图标和《崛起·曙光》的水墨图标由 Kiranico 收录。《荒野》的怪物图标来自 Fextralife 的${external('https://monsterhunterwilds.wiki.fextralife.com/Monsters','荒野图鉴')}。游戏及相关图像权利归各自权利人所有。</p>
- <p>本图鉴为非官方学习作品。题字、封面、地景、卡片底图与萌图采用 AI 绘制。萌图参考同人画风。噗吱猪的蓝白睡衣参考${external('https://www.gamersky.com/handbook/201802/1014202.shtml','《世界》回忆条纹')}，蓝色呆猫参考${external('https://store.steampowered.com/app/2167453/?l=schinese','《崛起》猫系列')}，鹭鹰龙参考${external('https://store.steampowered.com/app/3697020/?l=schinese','《荒野》圣白翼骑装')}。站名与备用标题使用马善政毛笔楷书（${external('assets/OFL.txt','字体许可')}）。</p></div>`;
+ <p>本图鉴为非官方学习作品。题字、封面、地景、卡片底图与萌图采用 AI 绘制。萌图参考同人画风。噗吱猪的蓝白睡衣参考${external('https://www.gamersky.com/handbook/201802/1014202.shtml','《世界》回忆条纹')}，蓝色呆猫参考${external('https://store.steampowered.com/app/2167453/?l=schinese','《崛起》猫系列')}，鹭鹰龙参考${external('https://store.steampowered.com/app/3697020/?l=schinese','《荒野》圣白翼骑装')}。站名优先使用系统行楷，备用字体为马善政毛笔楷书（${external('assets/OFL.txt','字体许可')}）。</p></div>`;
  manual.showModal();
 }

@@ -107,7 +107,7 @@ function header(){
  const [title,sub]={book:['大型怪物图鉴','MONSTER HUNTER'],gallery:['萌龙画册','MONSTER SKETCHBOOK'],saved:['我的收藏','HUNTER’S COLLECTION']}[mode];
  $('#title').textContent=title;
  $('#english').textContent=sub;
- document.title=title+' · '+a.name+' | 猎人手记';
+ document.title=title+' · '+a.name+' | 猫车指南';
  $('#cover').innerHTML=`<span>${h.name}</span>${icon('right')}${peek(h)}`;
  $('#cover').dataset.read=h.id;
  $('#cover').setAttribute('aria-label','查看封面怪物'+h.name);

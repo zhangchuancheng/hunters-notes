@@ -37,6 +37,9 @@ with sync_playwright() as pw:
    return art.outerHTML===doodle(m) && Math.abs(art.clientWidth-art.clientHeight)<2;
   }""")
  assert count('.entry')==71
+ brand='猫车指南'
+ assert pg.inner_text('.brand span')==pg.inner_text('footer span:first-of-type')==brand
+ assert pg.title().endswith(brand)
  img=pg.evaluate("""async ()=>{
   const files=new Set(['guild.svg','corner.svg','brush.svg','expeditions.png','atlas-paper.png','journal.png','lettering.png','ancient-forest.png','kamura.png','windward-plains.png'].map(f=>'assets/'+f));
   for(const m of data){
@@ -87,6 +90,7 @@ with sync_playwright() as pw:
   click('#cover')
   visible('#reader[open]')
   assert pg.evaluate('current.name===games[game].face')
+  assert pg.inner_text('#reader .reader-top span')==brand
   check_vista('#reader',key)
   assert pg.evaluate("$('#portrait img').getAttribute('src')==='assets/icons/'+current.ico")
   click('#reader [data-art]')
@@ -112,6 +116,7 @@ with sync_playwright() as pw:
    preview('#portrait .artwork')
    click('#reader [data-art]')
    visible('#artbox .doodle')
+   assert brand in pg.inner_text('#artbox .legend')
    esc('#artbox')
    esc('#reader')
   pg.locator('[data-view=lines]').hover()
