@@ -294,6 +294,12 @@ aside{align-self:start;border:1px solid var(--rule);border-radius:2px;overflow:h
 .summary .line,.prose h3 .line,.suggest .line{color:var(--tan);width:19px}
 .prose h3,.suggest h3{gap:9px;font-size:18px;color:var(--charcoal);font-weight:850;margin:17px 0 6px}
 .prose p{font-size:16px;line-height:1.78;color:var(--text);text-align:justify}
+.move{margin-top:12px}
+.move h4{margin:0 0 3px;font-weight:700;color:var(--charcoal)}
+.finish{margin-top:6px}
+.move+.move{border-top:1px solid var(--rule);padding-top:12px}
+.practice{margin-bottom:22px}
+.practice .outline,.hunt .outline{margin-top:16px}
 .prose a,.sources a,.legend a{font-size:inherit;display:inline-flex;align-items:baseline;gap:3px}
 .prose a svg,.sources a .line,.legend a svg{width:13px;height:13px}
 .warning{padding:14px 17px;margin-top:17px;border-left:3px solid #ab522c;background:#bd5d2814;border-radius:0 5px 5px 0}

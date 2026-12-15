@@ -135,6 +135,9 @@ with sync_playwright() as pw:
   page('book')
  print('World (71), Rise (78) and Wilds (34) scenes, icons, hover previews, detail, enlarged source, favorites and galleries OK',flush=True)
  switch('w')
+ pg.fill('#query','灭尽龙 单爪快拍')
+ assert count('.entry')==1 and count('.entry[data-read=w-nergigante]')==1
+ click('#clear')
  pg.keyboard.press('/')
  assert pg.evaluate("document.activeElement===q")
  pg.fill('#query','咩咩子')
@@ -160,8 +163,13 @@ with sync_playwright() as pw:
  assert len(weapons)==14
  for weapon in weapons:
   pg.select_option('#arm',label=weapon)
-  assert weapon in pg.inner_text('#advice')
+  assert pg.inner_text('#advice h3:first-child').startswith(weapon+'打灭尽龙')
   assert pg.evaluate("Number($('.meter small').textContent)===Math.max(...conditionRows(current).map(z=>z[arms[lastWeapon][0]+2]))")
+ pg.select_option('#arm',label='太刀')
+ assert '前爪上的白刺' in pg.inner_text('#advice') and '大锤' not in pg.inner_text('#advice')
+ click('.practice [data-tab=quick]')
+ assert '太刀' in pg.inner_text('.summary') and '踏步斩' in pg.inner_text('.hunt')
+ tab('arms')
  click('.meter')
  assert count('.scores b')==8
  tab('loot')
@@ -286,6 +294,21 @@ with sync_playwright() as pw:
     current=m;tab='quick';showGuide(m);if(!reader.open)reader.showModal();
     verify('#reader','quick');verify('.summary','quick');
     if(!$('#panel').textContent.includes(m.weapon)||!$('#panel').textContent.includes(m.response))throw Error('quick '+m.id)
+    if(!$('.hunt').textContent.includes(m.prep)||$('.opening').textContent!==m.opening||
+      m.moves.length<2||m.moves.length!==$$('.hunt .move').length||
+      !m.moves.every(([cue,answer],i)=>$$('.hunt h4')[i].textContent===cue && $$('.hunt .move p')[i].textContent===answer)||
+      !$$('.sources a').some(a=>a.href===m.source))throw Error('walkthrough '+m.id);
+    if(all){
+     tab='arms';showArms();
+     for(const weapon in arms){
+      $('#arm').value=weapon;
+      $('#arm').dispatchEvent(new Event('change'));
+      const copy=$('.practice').textContent;
+      if(!copy.includes(weapon+'打'+m.name)||!copy.includes(m.window)||!copy.includes(m.near)||
+       !copy.includes(m.id==='w-zorah-magdaros'?'屏障':m.down)||copy.includes('@')||
+       copy.includes('undefined')||copy.includes('NaN'))throw Error('weapon '+m.id+' '+weapon);
+     }
+    }
     const t=$('.artwork .doodle').getBoundingClientRect();
     if(Math.abs(t.width-t.height)>2||t.height<40)issues.push([m.id,'portrait',t.width,t.height]);
     if(!Object.keys(m.loot).length||!m.zones.length||!m.strategy||!m.tell||!m.weapon)throw Error('Missing data '+m.id);

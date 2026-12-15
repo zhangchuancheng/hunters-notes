@@ -1,19 +1,19 @@
 "use strict";
 const arms={
- '大剑':[0,'先用拔刀斩试探，确认它倒地或卡在收招动作里，再把蓄力留给弱点。'],
- '太刀':[0,'从目标侧面用突刺起手，预留看破斩的气刃槽。连招没结束就先别登龙。'],
- '片手剑':[0,'沿目标外沿打短连段，盾击头部也可以积累昏厥。需要解异常时不用先收刀。'],
- '双剑':[0,'用短距离位移贴住一个部位，乱舞留给大硬直，给下一次闪避留耐力。'],
- '大锤':[1,'边走边蓄力，等它把头送到身前再挥。打头能积累昏厥，别追着尾巴敲。'],
- '狩猎笛':[1,'维持自我强化，在头侧用大范围挥击蹭头，长演奏等怪物倒地再用。'],
- '长枪':[0,'在刺击够得到的位置架盾，接住最后一击后向上刺，别一次耗光耐力。'],
- '铳枪':[0,'表中斩击数值适用于刺击。炮击可以处理硬壳，装填留给它收招的空档。'],
- '斩斧':[0,'斧形态追较高的目标，怪物失衡时再变剑，别在它起跳时把自己锁在长动作里。'],
- '盾斧':[0,'剑模式蹭刀积瓶，护住第一段后确认没有追击，再切斧打大硬直。'],
- '操虫棍':[0,'先用猎虫取红色精华，跳跃用来调位置，落地对准软部位做连续攻击。'],
- '轻弩':[2,'边走边瞄，留一小段弹匣给硬直。装填前先让开怪物正面。'],
- '重弩':[2,'找一条能穿过两个软部位的射线。使用通常弹时瞄准单点，提前安排装填。'],
- '弓':[2,'在有效距离边滑步边瞄同一部位，连射停在还有一次闪避耐力的时候。']
+ '大剑':[0,'先收刀绕到侧面，拔刀斩打到@就翻滚收刀。','提早站到@旁再蓄力。跑过来太晚就少蓄一段，别等它站起才挥。'],
+ '太刀':[0,'踏步斩接突刺打@，看它转身就向外滚。还没攒出气刃槽，先靠翻滚躲开。','贴近@再打气刃连段。气刃槽够用再打完连段开刃，来不及打完就提前停。'],
+ '片手剑':[0,'从侧面突进到@，两次短斩就往外滚。它低头时，也能从侧面盾击头部。','贴住@用连续斩击。目标起身就退，来不及收刀时可保持防御使用道具。'],
+ '双剑':[0,'贴近@打一小段，留够向侧面闪开一次的耐力。怪物一转身就停，别原地乱舞。','确认@够得着再开鬼人化乱舞。耐力见底前主动结束鬼人化。'],
+ '大锤':[1,'边走边蓄力，等@停住再抡一下，向侧面滚开。没机会打头就别挤到正面。','先到@旁站稳再连续敲击。能打到头时还可以积累昏厥，起身前留出翻滚的时间。'],
+ '狩猎笛':[1,'先维持自我强化。在@旁用一次横挥或叩击，再走回侧面。','绕到@旁连续敲击，能打头时顺带积累昏厥。把需要站定的演奏安排在它起身前。'],
+ '长枪':[0,'面向来招举盾，等最后一下过去，朝@刺一到两次就重新举盾。抓取和场地大招照打法页撤离。','贴近@连续刺击，短跳调整枪尖方向。起身前留足防御的耐力。'],
+ '铳枪':[0,'用刺击试@，硬壳弹刀就改用炮击。它还在连攻就举盾，别边挨打边装填。','弹药够就贴着@打全弹发射，没装好先补弹。部位表里的斩击数值只算刺、劈等直接命中。'],
+ '斩斧':[0,'斧形态从侧面上捞或纵斩碰@，落刀后侧移。别在它转身时开始长连段。','能量足够就切剑连续砍@，起身前切回斧形态方便走位。'],
+ '盾斧':[0,'用剑模式在@旁打短连段，剑击攒够能量后找空隙装瓶。先挡完整套追击再还手。','有瓶时从@旁切斧打属性解放斩。倒地快结束就别开始长动作，留时间变回剑盾。'],
+ '操虫棍':[0,'用猎虫先取红色精华，在@附近打地面连击，抬脚就往外翻滚。','提前补齐精华，站稳对准@连续攻击。已经能打到时不用起跳。'],
+ '轻弩':[2,'带能稳定装填、后坐力小的弹种。边横走边瞄@，它转向你就先停火，别在正面换弹。','对着@连续射击。用贯穿弹时，调整角度让弹道从这里沿身体的长轴穿过去。'],
+ '重弩':[2,'先离开冲锋的直线，再对准@打一两发。射完留时间侧滚，等它背对你再装填。','单点弹瞄@，贯穿弹找能连续穿过软部位的角度。起身前先结束射击，别把退路堵在墙边。'],
+ '弓':[2,'在准星显示合适距离时射@。每轮射两次就观察它的头，至少留一次滑步的耐力。','滑步对准@，确认能站稳再接刚射。耐力条快见底就停下来走动恢复耐力。']
 };
 let zone,condition,damage,lastWeapon,showCute,dropKind;
 const zoneLabel=['斩击','打击','弹伤'];
@@ -38,9 +38,9 @@ function showGuide(m){
    </div>
  </aside>
  <section class="details">
- <div class="page-tabs">${[['quick','30 秒速读'],['zones','部位弱点'],['arms','武器选择'],['loot','素材报酬']].map(([k,t])=>`<button data-tab="${k}">${t}</button>`).join('')}</div>
+ <div class="page-tabs">${[['quick','实战打法'],['zones','部位弱点'],['arms','武器选择'],['loot','素材报酬']].map(([k,t])=>`<button data-tab="${k}">${t}</button>`).join('')}</div>
  <div id="panel"></div>
- <div class="sources">${external(m.ref,'部位与报酬')}${external(m.link,'Kiranico')}${external(m.site,'狩猎资料')}${m.guide?external(m.guide,'实战参考'):m.game==='a'?external('https://gamewith.jp/mhwilds/494230','特殊弱点'):''}</div>
+ <div class="sources">${m.guide?external(m.guide,'实战参考'):''}${external(m.source,'招式资料（日文）')}${external(m.ref,'部位与报酬')}${external(m.link,'Kiranico')}${external(m.site,'狩猎资料')}</div>
  </section>
  <div class="horizon" role="img" aria-label="${games[m.game].scene}"></div>
  </div>`;
@@ -64,25 +64,31 @@ function showPanel(){
  if(tab==='loot')showLoot(dropKind);
 }
 function showQuick(){
- const m=current;
+ const m=current,custom=lastWeapon!==m.weapon;
  const bonus={
- 'w-nergigante':'历战王会突然小跳拍地。普通前爪拍完也要留一次翻滚，别按常规节奏贪刀。',
- 'w-velkhana':'历战王的冲刺能把攀附在身上的猎人甩落。等吐息或倒地再用飞翔爪。',
- 'a-arkveld':'历战王的伤口恢复更快，确认链刃暴露后及时处理，别一直等全身都出伤口。'
+ 'w-nergigante':'历战王常在普通拍爪后接突然的小跳重砸。第一掌打空也先留一次翻滚，等小跳落地再反击。',
+ 'w-velkhana':'历战王冲刺能甩落身上的猎人。等它开始吐息或倒地才用飞翔爪。',
+ 'a-arkveld':'历战王的伤口恢复更快。先处理能打到的链刃，别等全身都出现伤口。'
  };
  $('#panel').innerHTML=`<div class="summary">
  <button data-tab="zones"><small>${m.weak==='物理'?'优先选择':'推荐属性'}</small><b>${elements(m.weak)}</b></button>
- <button data-tab="zones"><small>优先攻击</small><b>${icon('target')}${m.aim}</b></button>
- <button data-tab="arms"><small>上手推荐</small><b>${icon('weapon')}${m.weapon}</b></button></div>
- <section class="prose"><h3>${icon('bag')}出发前准备</h3><p>${m.item}</p>
- <h3>${icon('weapon')}怎么打</h3><p>${m.strategy}</p>
- <div class="warning"><h3>看招<span></span>${m.tell}</h3><p>${m.response}</p></div>
- ${bonus[m.id]?`<p class="note">${bonus[m.id]}</p>`:''}</section>`;
+ <button data-tab="zones"><small>重点部位</small><b>${icon('target')}${m.aim}</b></button>
+ <button data-tab="arms"><small>${custom?'当前武器':'上手推荐'}</small><b>${icon('weapon')}${lastWeapon}</b></button></div>
+ <section class="prose hunt">
+ ${custom?`<h3>${icon('weapon')}${lastWeapon}怎么打</h3>${practice(m)}`:''}
+ <h3>${icon('weapon')}${custom?'开局示范':'第一轮怎么打'} · ${m.weapon}</h3><p class="opening">${m.opening}</p>
+ ${!custom && !m.opening.includes('倒地') && m.id!=='w-zorah-magdaros'?`<p class="finish"><strong>倒地后</strong>　${longOpening(m)}</p>`:''}
+ <h3>${icon('bag')}出发前准备</h3><p><strong>${m.item}</strong>　${m.prep}</p>
+ <div class="warning"><h3>当心<span></span>${m.tell}</h3><p>${m.response}</p></div>
+ <h3>${icon('target')}看动作，找机会</h3>
+ ${m.moves.map(([cue,answer])=>`<section class="move"><h4>${cue}</h4><p>${answer}</p></section>`).join('')}
+ ${bonus[m.id]?`<p class="note">${bonus[m.id]}</p>`:''}
+ <button class="outline" data-tab="arms">换一把武器看打法 ${icon('right')}</button></section>`;
 }
 function showArms(){
  damage=arms[lastWeapon][0];
- $('#panel').innerHTML=`<div class="kit"><span>选一把趁手的武器</span><select id="arm">${Object.keys(arms).map(s=>`<option ${s===lastWeapon?'selected':''}>${s}</option>`).join('')}</select></div>
- <div id="advice"></div>`;
+ $('#panel').innerHTML=`<div class="kit"><label for="arm">我用的武器</label><select id="arm">${Object.keys(arms).map(s=>`<option ${s===lastWeapon?'selected':''}>${s}</option>`).join('')}</select></div>
+ <div id="advice" aria-live="polite"></div>`;
  $('#arm').onchange=e=>{lastWeapon=e.target.value;damage=arms[lastWeapon][0];showWeapon()};
  showWeapon();
 }
@@ -101,13 +107,30 @@ function affinity(row){
  if(names.length===5)return `五种属性肉质相同，均为 ${best}`;
  return `${names.join('、')}属性肉质最高（${best}）`;
 }
+function longOpening(m){
+ return arms[lastWeapon][2].replaceAll('@',m.down);
+}
+function practice(m){
+ const first=arms[lastWeapon][1].replaceAll('@',m.near);
+ const siege=m.id==='w-zorah-magdaros';
+ return `<div class="move"><h4>出手机会 · ${m.window}</h4><p>${first}</p></div>
+ <div class="move"><h4>${siege?'转移到屏障后':'确认倒地后'}</h4><p>${siege?'各武器都优先操作大炮和拘束弹。等它靠近船头再用击龙枪。':longOpening(m)}</p></div>`;
+}
 function showWeapon(){
- const m=current, [d,tip]=arms[lastWeapon], z=conditionRows(m).sort((a,b)=>b[d+2]-a[d+2]).slice(0,3);
- $('#advice').innerHTML=`<div class="suggest"><h3>${icon('weapon')}${lastWeapon} · ${zoneLabel[d]}肉质</h3>
+ const m=current,[d]=arms[lastWeapon];
+ const z=conditionRows(m).sort((a,b)=>b[d+2]-a[d+2]).slice(0,3);
+ const best=z[0];
+ $('#advice').innerHTML=`<div class="prose practice">
+ <h3>${icon('weapon')}${lastWeapon}打${m.name}</h3>
+ ${practice(m)}
+ ${lastWeapon===m.weapon?`<div class="move"><h4>这场的重点</h4><p>${m.strategy}</p></div>`:''}
+ <button class="outline" data-tab="quick">回到实战打法 ${icon('right')}</button>
+ </div>
+ <div class="suggest"><h3>${icon('target')}${lastWeapon} · ${zoneLabel[d]}肉质</h3>
  ${z.map(r=>`<button class="meter" data-zone="${r[0]}"><b>${r[0]}</b><span><i style="width:${Math.min(100,r[d+2])}%"></i></span><small>${r[d+2]}</small>${icon('right')}</button>`).join('')}
- <p class="pick">${z[0][0]} · ${z[0][1]}　${affinity(z[0])}。</p>
- <p class="note">优先比较「${condition}」下的肉质。缺少该状态时显示基础值或首条记录。点部位查看对应状态。</p></div>
- <div class="prose"><p>${tip}</p><h3>${icon('target')}${m.weapon}打${m.name}的思路</h3><p>${m.strategy}</p><button class="outline" data-tab="zones">查看全部部位 ${icon('right')}</button></div>`;
+ <p class="pick">${best[0]} · ${best[1]}　${affinity(best)}。</p>
+ <p class="note">同一招命中时，这个数越大，物理伤害通常越高。实战还要看部位是否够得到、能否破坏或打倒怪物。优先比较「${condition}」下的数值，没有对应状态时用基础值或首条记录。</p></div>
+ <button class="outline" data-tab="zones">查看全部部位 ${icon('right')}</button>`;
 }
 const areas=[
  ['头颈',/头|颈|角|舌|下颚|嘴巴|鼻|吻部|喉部|伞|鬃毛|触角/],
@@ -184,13 +207,13 @@ function showManual(){
  manual.innerHTML=`${closeBtn()}<div class="prose">
  <h2 id="about-title">图鉴说明</h2>
  <h3>从哪一作开始？</h3>
- <p>选中游戏，在搜索框里输入怪物名、昵称、招式或素材。按 / 快速搜索。三部作品及资料片共收录 183 条攻略和 156 张萌图。同种怪物跨作品共用手绘图，在详情的名称下切换作品，就能对照不同的打法。</p>
+ <p>选中游戏，在搜索框里输入怪物名、昵称、招式或素材。可以把几个词用空格隔开，例如「灭尽龙 白刺」。按 / 快速搜索。三部作品及资料片共收录 183 条攻略和 156 张萌图。同种怪物跨作品共用手绘图，在详情的名称下切换作品，就能对照不同的打法。</p>
  <h3>怎么读弱点？</h3>
  <p>推荐属性结合常用目标和战斗阶段选择。物理优先表示高物理武器打起来更省心。斩、打、弹分别对应斩击、打击和弹类伤害，肉质越高越好打。图示按区域归类，不代表精确命中范围。特定任务、强化个体或招式可能改变结果。</p>
- <p>推荐武器是方便上手的一种选择，弩的属性取决于所用弹种。等级取自素材记录，历战王按对应怪物筛选，独立命名的变种单列。收藏留在当前浏览器。</p>
+ <p>「实战打法」用一把推荐武器演示第一轮。想用自己熟悉的武器，可在「武器选择」里换，查看出手时机和倒地后的目标。弩的属性取决于所用弹种。等级取自素材记录，历战王按对应怪物筛选，独立命名的变种单列。收藏留在当前浏览器。</p>
  <h3>资料与图像</h3>
- <p>截至 2026 年 12 月 14 日。怪物名录参考 ${external('https://mhworld.kiranico.com/zh/monsters','世界和冰原')}、${external('https://mhrise.kiranico.com/zh/data/monsters?view=lg','崛起和曙光')}、${external('https://mhwilds.kiranico.com/zh/data/monsters','荒野')}。数值和素材参考 ${external('https://www.mhquery.com/','MHQuery')}，无法确定触发条件的记录标为「状态未明」，仅供对照。历战王名单参考 ${external('https://monsterhunterwiki.org/wiki/Tempered_Monsters','Monster Hunter Wiki')}。</p>
- <p>攻略综合游戏资料、${external('https://gamewith.jp/mhwilds/494230','GameWith')} 以及玩家实战心得整理。各条目下方可打开对应资料。《世界·冰原》的原版图标和《崛起·曙光》的水墨图标由 Kiranico 收录。《荒野》的怪物图标来自 Fextralife 的${external('https://monsterhunterwilds.wiki.fextralife.com/Monsters','荒野图鉴')}。游戏及相关图像权利归各自权利人所有。</p>
+ <p>怪物名录参考 ${external('https://mhworld.kiranico.com/zh/monsters','世界和冰原')}、${external('https://mhrise.kiranico.com/zh/data/monsters?view=lg','崛起和曙光')}、${external('https://mhwilds.kiranico.com/zh/data/monsters','荒野')}。数值和素材参考 ${external('https://www.mhquery.com/','MHQuery')}，无法确定触发条件的记录标为「状态未明」，仅供对照。历战王名单参考 ${external('https://monsterhunterwiki.org/wiki/Tempered_Monsters','Monster Hunter Wiki')}。</p>
+ <p>攻略综合游戏资料、${external('https://gamewith.jp/mhwilds/494230','GameWith')}、Game8 和玩家实战心得整理。各条目下方可打开对应资料。《世界·冰原》的原版图标和《崛起·曙光》的水墨图标由 Kiranico 收录。《荒野》的怪物图标来自 Fextralife 的${external('https://monsterhunterwilds.wiki.fextralife.com/Monsters','荒野图鉴')}。游戏及相关图像权利归各自权利人所有。</p>
  <p>本图鉴为非官方学习作品。题字、封面、地景、卡片底图与萌图采用 AI 绘制。萌图参考同人画风。噗吱猪的蓝白睡衣参考${external('https://www.gamersky.com/handbook/201802/1014202.shtml','《世界》回忆条纹')}，蓝色呆猫参考${external('https://store.steampowered.com/app/2167453/?l=schinese','《崛起》猫系列')}，鹭鹰龙参考${external('https://store.steampowered.com/app/3697020/?l=schinese','《荒野》圣白翼骑装')}。站名优先使用系统行楷，备用字体为马善政毛笔楷书（${external('assets/OFL.txt','字体许可')}）。</p></div>`;
  manual.showModal();
 }

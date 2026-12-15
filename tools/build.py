@@ -13,9 +13,9 @@ world={
  '鱼龙种':'冰鱼龙 泥鱼龙 熔岩龙','鸟龙种':'战痕黑狼鸟 搔鸟 毒妖鸟 水妖鸟 眩鸟 黑狼鸟','牙兽种':'金狮子 激昂金狮子','遗存种':'古代鹿首精 鹿首精'}
 arch={'w':'麒麟 绚辉龙 钢龙 炎妃龙 溟波龙 灭尽龙 炎王龙 尸套龙 冰呪龙 冥灯龙 熔山龙','r':'','a':'锁刃龙 冻峰龙 狱焰蛸 煌雷龙 波衣龙'}
 guide={
- 'w-nergigante':'https://gamewith.jp/mhw/86957','r-magnamalo':'https://gamewith.jp/mhrize/article/show/230246','a-arkveld':'https://gamewith.jp/mhwilds/464624',
- 'w-rathian':'https://gamewith.jp/mhw/87033','r-rathian':'https://gamewith.jp/mhrize/article/show/247470','a-rathian':'https://gamewith.jp/mhwilds/477521',
- 'w-alatreon':'https://www.gamersky.com/handbook/202312/1690671.shtml','a-gogmazios':'https://huntcodex.com/zh-Hans/monsters/gogmazios',
+ 'w-nergigante':'https://www.gamersky.com/handbook/201809/1097469.shtml','r-mizutsune':'https://www.18183.com/gonglue/202207/4049824.html',
+ 'a-arkveld':'https://www.gamersky.com/handbook/202503/1896849.shtml','a-guardian-arkveld':'https://www.gamersky.com/handbook/202502/1890423_19.shtml',
+ 'w-alatreon':'https://www.gamersky.com/handbook/202312/1690671.shtml','a-gogmazios':'https://www.gamersky.com/handbook/202601/2069721.shtml',
  'a-omega-planetes':'https://www.wandanji.cc/2026/09/10/15481.html','a-zoh-shia':'https://m.18183.com/gonglue/202504/a0knm8sk.html','a-lagiacrus':'https://www.youtube.com/watch?v=sqz_0tHlOTE',
  'r-narwa-the-allmother':'https://www.gamersky.com/handbook/202105/1392496.shtml','r-amatsu':'https://www.gamersky.com/handbook/202304/1588886.shtml'}
 standalone='nergigante zinogre mizutsune nargacuga'.split()
@@ -23,16 +23,26 @@ tiles=js('doodles.json')
 frames=js('frames.json')
 assert len(frames)==len(tiles)
 facts=js('facts.json')
+prep=dict(line.split('|') for line in read('preparation.txt').splitlines())
 assert len(facts)==len(set(r['id'] for r in facts))==183
 assert len(tiles)==152 and set(standalone+tiles)==set(r['slug'] for r in facts)
 out=[]
 for code,file,count in zip('wra',['world','rise','wilds'],[71,78,34]):
  animals={r['name']:r for r in facts if r['game']==code}
  assert len(animals)==count
+ encounters={}
+ for line in read('encounters/'+file+'.txt').splitlines():
+  # The safest punish and the best target on a knockdown often differ.
+  n,source,opening,window,near,down,*moves=line.split('|')
+  assert n in animals and n not in encounters and source.startswith('https://'),n
+  assert all((opening,window,near,down)) and len(moves)>=4 and len(moves)%2==0 and all(moves),n
+  encounters[n]=dict(source=source,opening=opening,window=window,near=near,down=down,moves=list(zip(moves[::2],moves[1::2])))
+ assert animals.keys()==encounters.keys(),animals.keys()^encounters.keys()
  for l in read(file+'.txt').splitlines():
   n,weak,aim,weapon,item,strategy,tell,response,*tags=l.split()
   r=animals.pop(n)
   key=r['id']
+  r.update(encounters[n],prep=prep.get(key,prep[item]))
   slug=r['slug']
   if code=='w':r['species']=next(k for k,v in world.items() if n in v.split())
   if r['species'] in ['????','？？？']:r['species']='分类不明'

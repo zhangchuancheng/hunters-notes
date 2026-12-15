@@ -4,6 +4,8 @@
 
 收录《怪物猎人 世界·冰原》《崛起·曙光》和《荒野》共 183 条大型怪物攻略。选择作品，搜索怪物名、别名、招式或素材，就能查看弱点部位、属性、武器建议和招式应对。
 
+第一次打可以先看「实战打法」里的开局示范，再对照挨打前看到的动作。想用自己的武器，打开「武器选择」切换武器，查看短暂空档和怪物倒地时分别能打哪里。也可以用空格组合关键词搜索，例如「灭尽龙 白刺」。
+
 - [世界·冰原 · 灭尽龙](https://zhangchuancheng.github.io/hunters-notes/#w-nergigante)
 - [崛起·曙光 · 泡狐龙](https://zhangchuancheng.github.io/hunters-notes/#r-mizutsune)
 - [荒野 · 锁刃龙](https://zhangchuancheng.github.io/hunters-notes/#a-arkveld)
@@ -13,6 +15,8 @@
 ## 本地使用
 
 下载整个仓库后，直接用浏览器打开 `index.html` 即可。站点运行时无需安装依赖。修改 `tools/` 内的攻略资料后，用 Python 3 运行 `python tools/build.py` 更新 `monsters.js`。已安装 Playwright 和 Chrome 的环境可以运行 `python tools/verify.py` 做离线检查。
+
+`tools/encounters/` 按作品整理，每行依次为怪物名、参考链接、开局示范、出手时机、短暂空档的目标、倒地目标，之后用成对的动作与应对补充实战场景。各字段用竖线分开。`tools/preparation.txt` 以道具名或技能名为键，个别怪物以条目 ID 单独说明用法。
 
 ## 资料与插画
 
