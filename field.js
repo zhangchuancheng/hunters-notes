@@ -57,18 +57,18 @@ function showArt(m){
  artbox.innerHTML=`${closeBtn()}<div class="enlarged ${cute?'paper':''}">${cute?doodle(m):picture(m)}</div><div class="legend">${m.name} · ${cute?'猫车指南 AI 同人图':external(m.icon,'图像来源')}</div>`;
  artbox.showModal();
 }
-// The four drawings are in reading order. The third illustrates the main warning.
+// Zero links to the main warning. Other numbers refer to the game's own move list.
 function illustratedMoves(m){
- if(m.id!=='a-arkveld')return [];
- return [
-  ['锁链二连砸','等第二下砸完再砍',...m.moves[0]],
-  ['起跳横扫','贴得近就迎着它滚',...m.moves[1]],
-  ['龙气连爆','往旁边跑，别往后滚',m.tell,m.response],
-  ['爆炸过后','用集中弱点攻击打锁链',...m.moves[2]]
- ];
+ if(!m.illustration)return [];
+ return m.illustration.panels.map(([n,name,tip])=>[name,tip,...(n?m.moves[n-1]:[m.tell,m.response])]);
 }
 function pose(m,i){
- return `<span class="pose" aria-hidden="true" style="background-image:url(assets/doodles/${m.slug}-moves.png);background-position:${i%2*100}% ${Math.floor(i/2)*100}%"></span>`;
+ const {file,size:[sw,sh],panels}=m.illustration;
+ const [,,,x,y,w,h]=panels[i];
+ // Center the measured artwork without stretching it to the proportions of the tile.
+ const width=Math.max(w,h*1.5);
+ const bounds=`width:${100*w/width}%;height:${150*h/width}%;background-size:${100*sw/w}% ${100*sh/h}%;background-position:${100*x/(sw-w)}% ${100*y/(sh-h)}%`;
+ return `<span class="pose" aria-hidden="true"><span style="background-image:url(assets/doodles/${file});${bounds}"></span></span>`;
 }
 function moveGrid(m,frames){
  return `<h3 class="move-title">${icon('target')}看动作，找机会<small>${icon('full')}点图看拆招</small></h3>
@@ -263,7 +263,10 @@ function showManual(){
  manual.innerHTML=`${closeBtn()}<div class="prose">
  <h2 id="about-title">图鉴说明</h2>
  <h3>从哪一作开始？</h3>
- <p>选中游戏，在搜索框里输入怪物名、昵称、招式或素材。可以把几个词用空格隔开，例如「灭尽龙 白刺」。按 / 快速搜索。三部作品及资料片共收录 183 条攻略和 156 张萌图。同种怪物跨作品共用手绘图，在详情的名称下切换作品，就能对照不同的打法。</p>
+ <p>选中游戏，在搜索框里输入怪物名、昵称、招式或素材。可以把几个词用空格隔开，例如「灭尽龙 白刺」。按 / 快速搜索。三部作品及资料片共收录 183 条攻略，萌龙画册收录 156 张萌图。</p>
+ <h3>刚才那招怎么躲？</h3>
+ <p>在「实战打法」的四格图里，点开最像刚才那一招的图，看它出手前有什么征兆、往哪躲、什么时候还手。下方的「招式详解（文字版）」可以展开查看全部招式。同一只怪在不同作品里有各自的动作图，点怪物名下方的作品就能切换。</p>
+ <p>这 732 格由 AI 参考萌龙画册绘制，方便认招。攻击范围和翻滚时机以游戏里的实际动作为准。</p>
  <h3>怎么读弱点？</h3>
  <p>推荐属性结合常用目标和战斗阶段选择。物理优先表示高物理武器打起来更省心。斩、打、弹分别对应斩击、打击和弹类伤害，肉质越高越好打。图示按区域归类，不代表精确命中范围。特定任务、强化个体或招式可能改变结果。</p>
  <p>「实战打法」用一把推荐武器演示第一轮。想用自己熟悉的武器，可在「武器选择」里换，查看出手时机和倒地后的目标。弩的属性取决于所用弹种。等级取自素材记录，历战王按对应怪物筛选，独立命名的变种单列。收藏留在当前浏览器。</p>

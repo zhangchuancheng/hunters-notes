@@ -42,15 +42,28 @@ with sync_playwright() as pw:
  assert pg.title().endswith(brand)
  img=pg.evaluate("""async ()=>{
   const files=new Set(['guild.svg','corner.svg','brush.svg','expeditions.png','atlas-paper.png','journal.png','lettering.png','ancient-forest.png','kamura.png','windward-plains.png'].map(f=>'assets/'+f));
+  const sheets=new Map(),rects=new Set();
   for(const m of data){
     files.add('assets/icons/'+m.ico);
     files.add(doodleFile(m));
+    const {file,size,panels}=m.illustration;
+    const src='assets/doodles/'+file;
+    files.add(src);sheets.set(src,size);
+    for(const [,,,x,y,w,h] of panels){
+      const rect=[src,x,y,w,h].join('|');
+      if(rects.has(rect)||Math.min(w,h)<80)throw Error('Invalid tile '+m.id+' '+rect);
+      rects.add(rect);
+    }
     if(!m.ref.startsWith('https://')||!m.link.startsWith('https://')||!m.site.startsWith('https://'))throw Error(m.id);
   }
   for (const f of files) {
     let im=new Image(); im.src=f;
     try{await im.decode()}catch(e){throw Error(f)}
     if(!im.naturalWidth)throw Error(f)
+    if(sheets.has(f)){
+      const [w,h]=sheets.get(f);
+      if(im.naturalWidth!==w||im.naturalHeight!==h)throw Error('Sheet size '+f)
+    }
   }
   await document.fonts.load('32px Brush');
   if (!document.fonts.check('32px Brush')) throw Error('Brush');
@@ -282,7 +295,7 @@ with sync_playwright() as pw:
  assert pg.evaluate("$('.hunt').textContent.includes(current.strategy)")
  assert count('.move-grid button')==4
  assert pg.evaluate("""async()=>{
-   const frames=$$('.move-grid .pose').map(el=>getComputedStyle(el));
+   const frames=$$('.move-grid .pose>span').map(el=>getComputedStyle(el));
    const img=new Image();img.src=frames[0].backgroundImage.slice(5,-2);
    await img.decode();
    return img.src.endsWith('/arkveld-moves.png') && img.naturalWidth/img.naturalHeight===1.5 &&
@@ -297,7 +310,7 @@ with sync_playwright() as pw:
     const page=$('.move-page[aria-hidden=false]'),m=current;
     const [cue,answer]=[m.moves[0],m.moves[1],[m.tell,m.response],m.moves[2]][i];
     return page.querySelector('h3').textContent===cue && page.querySelector('p').textContent===answer &&
-     getComputedStyle(page.querySelector('.pose')).backgroundPosition===getComputedStyle($$('.move-grid .pose')[i]).backgroundPosition;
+     getComputedStyle(page.querySelector('.pose>span')).backgroundPosition===getComputedStyle($$('.move-grid .pose>span')[i]).backgroundPosition;
   }""",i)
   assert pg.locator('#artbox [data-next]').bounding_box()['y']==nav_y
   click('#artbox [data-next]')
@@ -335,7 +348,28 @@ with sync_playwright() as pw:
     verify('#reader','quick');verify('.summary','quick');
     verify('.hunt .tactic','tactic');
     if(!m.opening.includes('\\n')||getComputedStyle($('.opening')).whiteSpace!=='pre-line')throw Error('paragraphs '+m.id);
-    if($$('.move-grid button').length!==(m.id==='a-arkveld'?4:0))throw Error('drawings '+m.id);
+    const buttons=$$('.move-grid button');
+    if(buttons.length!==4||!$('.move-notes'))throw Error('drawings '+m.id);
+    verify('.move-grid','drawings');
+    if(all){
+     buttons[0].click();
+     for(const [i,button] of buttons.entries()){
+      const [n,name,tip,,,w,h]=m.illustration.panels[i];
+      const [cue,answer]=n?m.moves[n-1]:[m.tell,m.response];
+      const page=$('.move-page[aria-hidden=false]');
+      const pic=button.querySelector('.pose>span'),rect=pic.getBoundingClientRect();
+      const src=pic.style.backgroundImage;
+      if(button.querySelector('b').textContent!==name||button.lastElementChild.textContent!==tip||
+        !src.includes('/'+m.illustration.file)||rect.width<40||Math.abs(rect.width/rect.height-w/h)>.02||
+        page.querySelector('.pose>span').style.cssText!==pic.style.cssText||
+        page.querySelector('h2').textContent!==m.name+' · '+name||
+        page.querySelector('h3').textContent!==cue||page.querySelector('p').textContent!==answer||
+        $('.move-nav span').textContent!==(i+1)+' / 4')throw Error('Move page '+m.id+' '+i);
+      $('#artbox [data-next]').click();
+     }
+     verify('.move-book','expanded drawings');
+     artbox.close();
+    }
     if(!$('#panel').textContent.includes(m.weapon)||!$('#panel').textContent.includes(m.response))throw Error('quick '+m.id)
     if(!$('.hunt').textContent.includes(m.prep)||$('.opening').textContent!==m.opening||
       $('.tactic h4').textContent!==m.tactic||$('.tactic p').textContent!==m.strategy||
@@ -378,6 +412,7 @@ with sync_playwright() as pw:
   print(width,issues,flush=True)
   if issues['count']:problems.append([width,issues])
  check()
+ print('All 732 illustrated moves, thumbnails and expanded instructions OK',flush=True)
  pg.goto(url+'#a-zoh-shia')
  pg.reload()
  visible('#reader')

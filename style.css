@@ -313,7 +313,8 @@ aside{align-self:start;border:1px solid var(--rule);border-radius:2px;overflow:h
 .move-grid button:focus-visible{outline-offset:-3px}
 .move-grid b{font:24px/1.25 var(--brush)}
 .move-grid button>span:last-child{font-size:15px;color:#8a391c;font-weight:600}
-.pose{display:block;aspect-ratio:3/2;background-size:200% 200%;background-repeat:no-repeat;mix-blend-mode:multiply}
+.pose{display:grid;place-items:center;aspect-ratio:3/2;mix-blend-mode:multiply}
+.pose>span{background-repeat:no-repeat}
 .move-grid .pose{width:min(90%,clamp(164px,22vh,216px));margin-bottom:3px}
 .move-notes{margin-top:16px;border-block:1px solid var(--rule)}
 .move-notes[open]{padding-bottom:12px}
